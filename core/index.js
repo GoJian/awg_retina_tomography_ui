@@ -30,7 +30,9 @@ export {
 
 export { PLANE_COLORS, createPane } from './pane.js';
 
-export { applyOrientation, mirror, CameraSync } from './orientation.js';
+export { applyOrientation, applyPose, mirror, CameraSync } from './orientation.js';
+
+export { FreeOrbitControls } from './free-orbit-controls.js';
 
 export { createLoaders, createMeshParsers } from './mesh-parsers.js';
 

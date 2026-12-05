@@ -107,6 +107,7 @@ export function fitBox(pane, box, offset = 1.45, dir = null) {
   pane.camera.far = maxDim * 1000;
   pane.camera.updateProjectionMatrix();
   pane.controls.target.copy(center);
+  pane.camera.up.set(0, 1, 0);   // reframing also stands a tumbled view upright
   pane.camera.position.copy(center).add((dir ? dir.clone().normalize() : new THREE.Vector3(0, 0, 1)).multiplyScalar(dist));
   pane.controls.update();
   pane.defaultDist = dist;

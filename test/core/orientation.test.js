@@ -9,7 +9,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { applyOrientation, mirror, CameraSync } from '../../core/orientation.js';
+import { applyOrientation, applyPose, mirror, CameraSync } from '../../core/orientation.js';
 import { createPane } from '../../core/pane.js';
 import { headlessAdapters } from '../../core/adapters-headless.js';
 
@@ -140,46 +140,46 @@ describe('CameraSync', () => {
     assert.equal(s.bToA, bToA);
   });
 
-  test('link() moves neither pane and records b\'s offset from a', () => {
+  test('link() moves neither pane and records b\'s orientation offset from a', () => {
     const a = paneAt({ dist: 100, az: 0.6, polar: 1.3 });
     const b = paneAt({ dist: 45, az: -2.0, polar: 0.5 });
+    const qa = a.camera.quaternion.clone(), qb = b.camera.quaternion.clone();
     const ca = countChanges(a), cb = countChanges(b);
     const s = new CameraSync(a, b);
     s.link();
     assert.equal(ca.n + cb.n, 0, 'no change event: nothing moved');
-    near(a.controls.getAzimuthalAngle(), 0.6);
-    near(b.controls.getAzimuthalAngle(), -2.0);
-    near(b.controls.getPolarAngle(), 0.5);
-    near(s.offset.az, -2.6);
-    near(s.offset.polar, -0.8);
+    near(a.camera.quaternion.angleTo(qa), 0);
+    near(b.camera.quaternion.angleTo(qb), 0);
+    near(s.offset.clone().multiply(qa).angleTo(qb), 0, 'b = offset · a');
   });
 
-  test('the azimuth offset is wrapped the short way round', () => {
-    const s = new CameraSync(paneAt({ az: 3.0 }), paneAt({ az: -3.0 }));
-    s.link();
-    near(s.offset.az, 2 * Math.PI - 6.0);
-  });
-
-  test('while linked, either pane turns the other by the same amount, holding the offset', () => {
+  test('while linked, either pane turns the other the same way, holding the offset', () => {
     const a = paneAt({ az: 0.2, polar: 1.2 }), b = paneAt({ dist: 60, az: 1.0, polar: 1.5 });
-    new CameraSync(a, b).link();
-    applyOrientation(a, 0.5, 1.0);            // a: +0.3 az, -0.2 polar
-    near(b.controls.getAzimuthalAngle(), 1.3);
-    near(b.controls.getPolarAngle(), 1.3);
-    applyOrientation(b, 2.0, 1.6);            // b moves: a keeps the offset behind it
-    near(a.controls.getAzimuthalAngle(), 1.2);
-    near(a.controls.getPolarAngle(), 1.3);
-    near(a.controls.getDistance(), 100);
-    near(b.controls.getDistance(), 60);
+    const s = new CameraSync(a, b);
+    s.link();
+    const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.9);  // a local tilt
+    const qb0 = b.camera.quaternion.clone();
+    applyPose(a, a.camera.quaternion.clone().multiply(turn));
+    near(b.camera.quaternion.angleTo(qb0.clone().multiply(turn)), 0, 'b got the same local turn');
+    applyPose(b, b.camera.quaternion.clone().multiply(turn.clone().invert()));
+    near(s.offset.clone().multiply(a.camera.quaternion).angleTo(b.camera.quaternion), 0, 'offset still holds');
+    near(a.camera.position.distanceTo(a.controls.target), 100);
+    near(b.camera.position.distanceTo(b.controls.target), 60);
   });
 
-  test('a follower pushed past a pole is clamped, and recovers the offset on the way back', () => {
-    const a = paneAt({ polar: 1.0 }), b = paneAt({ polar: 0.4 });
-    new CameraSync(a, b).link();
-    applyOrientation(a, 0, 0.3);              // b would be at -0.3
-    assert.ok(b.controls.getPolarAngle() > 0 && b.controls.getPolarAngle() < 0.01);
-    applyOrientation(a, 0, 1.2);
-    near(b.controls.getPolarAngle(), 0.6);
+  test('rotation is unlimited: both panes tumble over the pole and all the way round, still locked', () => {
+    const a = paneAt({ polar: 1.0 }), b = paneAt({ az: 0.8, polar: 0.4 });
+    const s = new CameraSync(a, b);
+    s.link();
+    const step = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 12);
+    let passedPole = false;
+    for (let i = 0; i < 24; i++) {                 // a full 360° vertical turn in 15° steps
+      applyPose(a, a.camera.quaternion.clone().multiply(step));
+      if (a.camera.up.y < 0) passedPole = true;    // upside down: past the top
+      near(s.offset.clone().multiply(a.camera.quaternion).angleTo(b.camera.quaternion), 0, `locked at step ${i}`);
+    }
+    assert.ok(passedPole, 'a went over the top');
+    near(a.controls.getPolarAngle(), 1.0, 'a full turn comes back to the start');
   });
 
   test('panes linked at the same orientation move as one', () => {

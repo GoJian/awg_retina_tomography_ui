@@ -203,13 +203,21 @@ cornea at −X; a straight lateral view would show only a featureless white glob
 
 ## `wb.sync` (CameraSync)
 
-`new CameraSync(a, b)` locks orbit **orientation** between two panes — each
-keeps its own distance and target. `enabled` is a read-only getter; `link()`
-records `b`'s angular offset from `a` in `offset` (`{ az, polar }`, radians)
+`new CameraSync(a, b)` locks the two panes' **orientation** — each keeps its
+own distance and target. `enabled` is a read-only getter; `link()` records
+`b`'s orientation relative to `a` as a quaternion in `offset` (`b = offset · a`)
 and attaches the `change` listeners **without moving either pane**; from then on
-a move on either pane turns the other by the same amount, holding that offset
-(the follower's polar angle is clamped off the poles). `unlink()` detaches them.
-`wb.resetAll()` while linked reframes both panes and re-locks at the new offset. Prefer `wb.setSync(on)`, which also emits `sync`.
+a turn of either pane turns the other the same way about its own screen axes,
+in any direction and without limit. `unlink()` detaches them.
+`wb.resetAll()` while linked reframes both panes and re-locks at the new offset.
+`applyPose(pane, quaternion)` places a pane's camera by orientation.
+
+The panes use `FreeOrbitControls` (`core/free-orbit-controls.js`): orbit
+controls with OrbitControls' surface (`target`, damping, auto-rotate,
+`getDistance()`, `getAzimuthalAngle()`, `getPolarAngle()`, `change` events) that
+turn about the camera's own axes, so the view can tumble over the top with no
+polar clamp. Left-drag turns, right-drag (or Shift/Ctrl/⌘-drag) pans, the wheel
+or a pinch dollies. Reset stands the view upright again. Prefer `wb.setSync(on)`, which also emits `sync`.
 
 ---
 

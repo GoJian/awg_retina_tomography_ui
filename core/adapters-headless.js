@@ -7,7 +7,7 @@
 //  browser module graph never loads it.
 // ============================================================================
 
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FreeOrbitControls } from './free-orbit-controls.js';
 
 /**
  * The minimum an OrbitControls needs from its DOM element: listener
@@ -53,6 +53,6 @@ export function headlessAdapters() {
         dispose() {},
       };
     },
-    createControls: (camera, el) => new OrbitControls(camera, el),
+    createControls: (camera, el) => new FreeOrbitControls(camera, el),
   };
 }

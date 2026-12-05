@@ -123,14 +123,21 @@ export function createWorkbench({ adapters, io, loaders, parsers, modelId = null
   // -------------------------------------------------------------------------
   //  Sync (lock orbit orientation at the current offset), auto-rotate, grid
   // -------------------------------------------------------------------------
+  // While synced only the anatomy pane turns itself; the segmented pane
+  // follows through the sync, so the pair turns once, not twice.
+  function applyAutoRotate() {
+    glb.controls.autoRotate = view.autoRotate;
+    stl.controls.autoRotate = view.autoRotate && !sync.enabled;
+  }
   function setSync(on) {
     emitter.emit('sync', { on });
     if (on) sync.link(); else sync.unlink();
+    applyAutoRotate();
   }
 
   function setAutoRotate(on) {
     view.autoRotate = on;
-    paneList.forEach((p) => { p.controls.autoRotate = on; });
+    applyAutoRotate();
     emitter.emit('autorotate', { on });
   }
 

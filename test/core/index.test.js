@@ -25,6 +25,7 @@ import * as layers from '../../core/layers.js';
 import * as anatomy from '../../core/anatomy.js';
 import * as workbench from '../../core/workbench.js';
 import * as twin from '../../core/twin.js';
+import * as freeOrbit from '../../core/free-orbit-controls.js';
 import { headlessAdapters } from '../../core/adapters-headless.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -63,6 +64,8 @@ const SURFACE = {
   PLANE_COLORS:          [pane,          'object'],
   createPane:            [pane,          'function'],
   applyOrientation:      [orientation,   'function'],
+  applyPose:             [orientation,   'function'],
+  FreeOrbitControls:     [freeOrbit,     'function'],
   mirror:                [orientation,   'function'],
   CameraSync:            [orientation,   'function'],
   createLoaders:         [meshParsers,   'function'],
@@ -91,7 +94,7 @@ const NOT_ON_BARREL = ['headlessAdapters', 'stubElement', 'struct', 'muscle', 's
 describe('core/index.js barrel', () => {
   test('exports exactly the documented surface — no more, no less', () => {
     assert.deepEqual(Object.keys(core).sort(), Object.keys(SURFACE).sort());
-    assert.equal(Object.keys(core).length, 51);
+    assert.equal(Object.keys(core).length, 53);
   });
 
   for (const [name, [source, type]] of Object.entries(SURFACE)) {
@@ -123,7 +126,7 @@ describe('core/index.js barrel', () => {
     assert.doesNotMatch(src, /from\s+['"][^'"]*adapters-headless/);
     // Pure re-exports: every statement is an `export … from` and nothing else runs.
     const statements = src.replace(/\/\/[^\n]*/g, '').split(';').map((s) => s.trim()).filter(Boolean);
-    assert.equal(statements.length, 12);   // one per source module
+    assert.equal(statements.length, 13);   // one per source module
     for (const s of statements) assert.match(s, /^export\s*\{[\s\S]*\}\s*from\s*'\.\/[a-z-]+\.js'$/);
   });
 

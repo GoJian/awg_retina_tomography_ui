@@ -6,7 +6,7 @@
 // ============================================================================
 
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FreeOrbitControls } from '../core/free-orbit-controls.js';
 
 /**
  * Adapters for a pane that renders into `mountEl`.
@@ -21,7 +21,7 @@ export function browserAdapters(mountEl) {
       mountEl.appendChild(renderer.domElement);
       return renderer;
     },
-    createControls: (camera, el) => new OrbitControls(camera, el),
+    createControls: (camera, el) => new FreeOrbitControls(camera, el),
   };
 }
 

@@ -10,7 +10,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { FreeOrbitControls } from '../../core/free-orbit-controls.js';
 import { createPane, PLANE_COLORS } from '../../core/pane.js';
 import { headlessAdapters, stubElement } from '../../core/adapters-headless.js';
 import { createClipState, updateBounds, updateClips } from '../../core/clipping.js';
@@ -202,8 +202,8 @@ describe('createPane: options', () => {
 describe('createPane: controls', () => {
   const pane = createPane({ adapters: headlessAdapters() });
 
-  test('controls are a real OrbitControls on the camera and the renderer canvas', () => {
-    assert.ok(pane.controls instanceof OrbitControls);
+  test('controls are real FreeOrbitControls on the camera and the renderer canvas', () => {
+    assert.ok(pane.controls instanceof FreeOrbitControls);
     assert.equal(pane.controls.object, pane.camera);
     assert.equal(pane.controls.domElement, pane.renderer.domElement);
   });
@@ -286,7 +286,7 @@ describe('headlessAdapters / stubElement', () => {
     r.outputColorSpace = 'x'; r.localClippingEnabled = true;
     assert.equal(r.outputColorSpace, 'x');
     const c = ad.createControls(new THREE.PerspectiveCamera(), r.domElement);
-    assert.ok(c instanceof OrbitControls);
+    assert.ok(c instanceof FreeOrbitControls);
     c.dispose();
   });
 
