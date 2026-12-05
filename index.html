@@ -165,6 +165,12 @@
           <button class="seg-btn" data-layout="overlay"><span class="ms">layers</span><span>Overlay</span></button>
         </div>
         <div class="seg-desc mono" id="layout-desc">Anatomy &amp; layers side by side</div>
+        <div class="ctl-row scale-row"><span class="ctl-k">Scale</span></div>
+        <div class="seg seg-2" id="scale-seg" title="Physical: samples drawn in real millimetres, overlaid where they are in the scan. Fit: each sample scaled to fill the view (not to scale).">
+          <button class="seg-btn active" data-scale="physical"><span class="ms">straighten</span><span>Physical mm</span></button>
+          <button class="seg-btn" data-scale="fit"><span class="ms">fit_screen</span><span>Fit view</span></button>
+        </div>
+        <div class="seg-desc mono" id="scale-desc">True size in mm · samples share one origin</div>
         <div id="overlay-ctl" hidden>
           <label class="inline-toggle"><span>Show anatomy</span><span class="switch"><input type="checkbox" id="an-vis" checked /><span class="knob"></span></span></label>
           <div class="ctl-line"><span>Anatomy opacity</span><input type="range" class="slider" id="an-op" min="0" max="100" value="100" /></div>

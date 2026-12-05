@@ -242,3 +242,32 @@ describe('unionBoxOfGroups', () => {
     assert.ok(unionBoxOfGroups([], undefined).isEmpty());
   });
 });
+
+// ---------------------------------------------------------------------------
+//  Physical scale: applyCalibration / placePhysical
+// ---------------------------------------------------------------------------
+describe('applyCalibration', () => {
+  test('scales file units to mm and reorders axes; null restores the file transform', async () => {
+    const { applyCalibration, UNITS_PER_MM, placePhysical } = await import('../../core/framing.js');
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry());
+    mesh.position.set(1, 2, 3);                       // a transform the file carried
+    applyCalibration(mesh, { mmPerUnit: 0.0045, axes: 'xyz' });
+    mesh.updateMatrixWorld(true);
+    const p = new THREE.Vector3(100, 200, 300).applyMatrix4(mesh.matrixWorld);
+    assert.ok(p.distanceTo(new THREE.Vector3(101 * 0.0045, 202 * 0.0045, 303 * 0.0045)) < 1e-9);
+
+    applyCalibration(mesh, { mmPerUnit: 2, axes: 'zyx' });
+    mesh.updateMatrixWorld(true);
+    const q = new THREE.Vector3(1, 0, 0).applyMatrix4(mesh.matrixWorld);   // file (1,0,0) → +pos (1,2,3) → swapped
+    assert.ok(q.distanceTo(new THREE.Vector3(3 * 2, 2 * 2, 2 * 2)) < 1e-9, q.toArray().join());
+
+    applyCalibration(mesh, null);
+    assert.deepEqual(mesh.position.toArray(), [1, 2, 3]);
+    assert.deepEqual(mesh.scale.toArray(), [1, 1, 1]);
+
+    const g = new THREE.Group();
+    placePhysical(g, new THREE.Vector3(1, 1, 1), { x: 0.5, y: 0, z: 0 });
+    assert.equal(g.scale.x, UNITS_PER_MM);
+    assert.deepEqual(g.position.toArray(), [0.5 * OVERLAY_TARGET - UNITS_PER_MM, -UNITS_PER_MM, -UNITS_PER_MM]);
+  });
+});

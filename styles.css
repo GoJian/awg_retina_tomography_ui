@@ -550,3 +550,11 @@ body.dropping #drop-hint { display: flex; }
 
 .twin-nodata { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 10px; color: var(--t-muted); }
 .twin-sw-nodata { background: #8a929c; }
+
+/* ---- Physical scale: switch + scale bar ---- */
+.scale-row { margin-top: 14px; }
+.scale-bar { position: absolute; left: 16px; bottom: 30px; z-index: 4; pointer-events: none; display: flex; flex-direction: column; gap: 4px; }
+.scale-line { height: 6px; border: 1.5px solid rgba(231,235,240,.8); border-top: none; transition: width .12s; }
+.scale-text { font-size: 10.5px; color: rgba(231,235,240,.85); letter-spacing: .04em; }
+.scale-bar.fit .scale-line { display: none; }
+.scale-bar.fit .scale-text { color: var(--plane-y); font-size: 9.5px; }

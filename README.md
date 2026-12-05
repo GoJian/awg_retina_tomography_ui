@@ -330,6 +330,8 @@ and column order does not matter:
 | `seg_mesh_label` | no | Display label; falls back to `file_name` when missing or empty. |
 | `sample_link` | no | Provenance link, shown as the ↗ beside the sample. Only an http(s) link (absolute, or relative to the page) is shown; any other scheme, such as `javascript:` or `data:`, is ignored. Defaults to empty. |
 | `notes` | no | Free text carried onto the structure record and shown in the layer's tooltip. Defaults to empty. |
+| `mm_per_unit` | no | Size of one mesh unit in millimetres (e.g. `0.0045` for 4.5 µm voxels). Calibrated samples are drawn to scale, sharing one origin; others are fitted to the view. |
+| `axes` | no | Which file axis becomes world x, y, z: `xyz` (default) or a reordering such as `zyx`. |
 | `provenance` | no | `segmented` (traced from the scan) or `modeled` (placed by geometry or priors); shown as a badge on the layer. When absent it is guessed from `notes` ("edge-detected" → segmented, "geometric" → modeled), else no badge. |
 
 A row missing any of the three required values is skipped silently, so a

@@ -35,7 +35,7 @@ const F10_PATH = 'https://hf.example/resolve/main/F10_layers/retina.glb';
 const F10_SOLID = 'optimized/F10_layers_solid/retina.glb';
 
 const VIEW_EVENTS = ['rendermode', 'clip', 'layout', 'sync', 'autorotate', 'grid', 'opacity', 'linkoffsets', 'solidfill', 'stats'];
-const STATE_KEYS = ['renderMode', 'layout', 'globalOpacity', 'autoRotate', 'linkOffsets', 'solidFill', 'grid', 'sync', 'clipState'];
+const STATE_KEYS = ['renderMode', 'layout', 'globalOpacity', 'autoRotate', 'linkOffsets', 'solidFill', 'grid', 'scale', 'sync', 'clipState'];
 
 // A data-loader-shaped structure record.
 function structure(id, sampleId, over = {}) {
@@ -166,11 +166,11 @@ describe('construction', () => {
     assert.equal(touched, 0);
   });
 
-  test('starts in surface / split, opaque, static, unlinked, hollow, gridless, unsynced and uncut', () => {
+  test('starts in surface / split, opaque, static, unlinked, hollow, gridless, physical, unsynced and uncut', () => {
     const { wb } = makeWb();
     assert.deepEqual(wb.state(), {
       renderMode: 'surface', layout: 'split', globalOpacity: 1, autoRotate: false,
-      linkOffsets: false, solidFill: false, grid: false, sync: false,
+      linkOffsets: false, solidFill: false, grid: false, scale: 'physical', sync: false,
       clipState: { x: { on: false, pos: 0.5 }, y: { on: false, pos: 0.5 }, z: { on: false, pos: 0.5 }, flip: false, showPlanes: true },
     });
   });
@@ -643,7 +643,7 @@ describe('state()', () => {
     assert.ok(Object.isFrozen(s.clipState.x));
     assert.deepEqual(s, {
       renderMode: 'slices', layout: 'split', globalOpacity: 1, autoRotate: false, linkOffsets: false,
-      solidFill: false, grid: true, sync: true,
+      solidFill: false, grid: true, scale: 'physical', sync: true,
       clipState: { x: { on: true, pos: 0.3 }, y: { on: false, pos: 0.5 }, z: { on: false, pos: 0.5 }, flip: false, showPlanes: true },
     });
     assert.notEqual(wb.state(), s);

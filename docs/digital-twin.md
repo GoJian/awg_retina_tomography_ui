@@ -60,22 +60,27 @@ choroidal endothelium, *Col1a1*/*Mmp2* in sclera). Load a real table with
 
 ## Display names for the published dataset
 
-The Hugging Face manifest still carries placeholder names. On this branch the
-viewer shows physically meaningful ones instead (`LABEL_OVERRIDES` in
-`data-loader.js`); ids, mesh paths and colours are unchanged, and
-`?labels=original` shows the manifest's names.
+The Hugging Face manifest carries placeholder names. On this branch the viewer
+shows corrected ones (`LABEL_OVERRIDES` in `data-loader.js`); ids, mesh paths
+and colours are unchanged, and `?labels=original` shows the manifest's names.
 
-| Manifest | Shown as | Why |
+| Manifest | Shown as | Basis |
 |---|---|---|
-| Sample 1 | F10 mouse eye · whole scan | the same F10 µCT scan as the ocular layers, segmented separately |
-| Primary Structure | Eye and orbit | the whole segmentation: globe plus surrounding orbital tissue |
-| Example Feature | Globe wall (sclera) | a thin (~20 voxel) closed spherical shell just outside the globe cavity; its cavity-to-shell radius ratio (~0.83) matches F10's vitreous-to-sclera ratio (~0.8) |
+| Sample 1 | F10 mouse eye · whole scan | the same F10 µCT scan as the ocular layers (4.5 µm voxels, 3.4 mm field), segmented separately |
+| Primary Structure | Whole eye (all tissue) | everything segmented: the bright shell plus the thin folded sheets around it, out to ~1.5 mm radius |
+| Example Feature | Bright shell (lens?) | matches the bright ring of the CT slices to a few voxels (0.79–0.92 mm radius, ~100 µm rim, uniform core) |
 | F10 ocular layers | F10 mouse eye · ocular layers | |
 
-The sclera identification comes from mesh geometry, not CT intensity; check
-it against a reconstruction slice before treating it as final. Because the
-label contains "sclera", the molecular layer colours it as the sclera
-compartment.
+**Why "lens?"** An earlier version called the shell the globe wall (sclera).
+Measured against the CT slices it is ~1.85 mm across with nothing inside it,
+while an adult mouse globe is ~3.3 mm and its lens ~2 mm, and the folded
+sheets around it reach the globe's radius. That points to the lens surface
+(a bright, stain-penetrated cortex around an unstained core) with the retina
+and wall collapsed around it. It is unconfirmed — sample preparation (stain,
+age) or Kush can settle it. If it is the lens, the F10 coats, which were
+banded inward and outward from this ring, describe the lens boundary rather
+than the retina–sclera wall; their MODELED badges already flag that the scan
+has no contrast for them.
 
 ## Dataset source
 
@@ -94,10 +99,31 @@ column (or, failing that, guessed from its notes):
 
 | Layer | Provenance | Basis |
 |---|---|---|
-| Eye and orbit, Globe wall (sclera) | SEGMENTED | segmentation of the CT volume |
+| Whole eye (all tissue), Bright shell (lens?) | SEGMENTED | segmentation of the CT volume |
 | Sclera, Vitreous (F10) | SEGMENTED | edge-detected from real CT contrast |
 | Retina, RPE, Choroid (F10) | MODELED | radial bands set by mouse thickness priors; the scan has no contrast for them (RPE is sub-resolution) |
 
 Modeled layers get a dashed amber badge and a hatched swatch. The left pane is
 labelled "Reference anatomy": its models are textbook eyes for orientation,
 not this sample. Molecular values remain ILLUSTRATIVE (see above).
+
+## Physical scale (mm)
+
+By default the layers pane draws every calibrated sample in real millimetres,
+all sharing one origin, so samples of the same scan overlay where they are.
+**Fit view** (VIEW → Scale, or `?scale=fit`) restores the old behaviour:
+each sample scaled on its own to fill the view, not to scale. A scale bar in
+the pane's lower left gives the length at the orbit target's depth.
+
+Calibration comes from the manifest columns `mm_per_unit` (size of one mesh
+unit in mm) and `axes` (which file axis becomes world x, y, z: `xyz` as is,
+`zyx` swaps x and z). The published samples have built-in values
+(`CALIBRATIONS` in `data-loader.js`):
+
+| Sample | mm per unit | axes | Basis |
+|---|---|---|---|
+| Sample 1 | 0.00449994 | xyz | voxel units; Image Pixel Size 4.49994 µm in `F10__IR_rec_Sag_Tra.log` |
+| F10 ocular layers | 1 | zyx | mm, built from a [z, y, x]-indexed volume; swapping back puts its centre within ~5 voxels of Sample 1's |
+
+A sample without calibration (e.g. an import with no columns) is fitted on its
+own and the scale bar says so. The reference anatomy model is not to scale.

@@ -56,6 +56,7 @@ export function createWorkbench({ adapters, io, loaders, parsers, modelId = null
     linkOffsets: false,                               // move all sample offsets together
     solidFill: false,                                 // default OFF: show the original individual coats; toggle on for the filled+capped view
     grid: false,
+    scale: 'physical',                                // physical (shared mm) | fit (each sample fills the view)
     clipState: createClipState(),
   };
 
@@ -139,6 +140,13 @@ export function createWorkbench({ adapters, io, loaders, parsers, modelId = null
     view.autoRotate = on;
     applyAutoRotate();
     emitter.emit('autorotate', { on });
+  }
+
+  // Physical millimetres (default) or fit-to-view; reframes the layers pane.
+  function setScale(mode) {
+    view.scale = mode === 'fit' ? 'fit' : 'physical';
+    layers.applyScale();
+    emitter.emit('scale', { scale: view.scale });
   }
 
   function setGrid(on) {
@@ -231,6 +239,7 @@ export function createWorkbench({ adapters, io, loaders, parsers, modelId = null
       linkOffsets: view.linkOffsets,
       solidFill: view.solidFill,
       grid: view.grid,
+      scale: view.scale,
       sync: sync.enabled,
       clipState: clipSnapshot(view.clipState),
     });
@@ -248,7 +257,7 @@ export function createWorkbench({ adapters, io, loaders, parsers, modelId = null
     panes, sync, layers, anatomy,
     setRenderMode, setLayout, refitAfterReflow,
     setClipAxis, setClipPos, setClipFlip, setShowPlanes,
-    setSync, setAutoRotate, setGrid,
+    setSync, setAutoRotate, setGrid, setScale,
     setGlobalOpacity, setLinkOffsets, setSolidFill,
     resetPane, resetAll, applyRenderModeAll, resize, tick,
     state, dispose,

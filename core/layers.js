@@ -13,7 +13,7 @@
 // ============================================================================
 
 import * as THREE from 'three';
-import { normalizeGroup, fitBox, unionBoxOfGroups } from './framing.js';
+import { normalizeGroup, fitBox, unionBoxOfGroups, localBox, applyCalibration, placePhysical } from './framing.js';
 import { applyColor, setObjectOpacity, disposeObject } from './materials.js';
 import { clearCaps, updateBounds, applyRenderModeToPane, buildCaps } from './clipping.js';
 
@@ -100,10 +100,49 @@ export class LayerController {
     return g;
   }
 
+  // Scale: 'physical' (the default) draws every calibrated sample in shared
+  // millimetres about one common centre, so samples of the same scan overlay
+  // where they really are; 'fit' (or a sample without calibration) normalises
+  // each sample on its own to fill the workspace.
+  isPhysical(sample) {
+    return this.view.scale === 'physical' && !!sample?.structures.some((st) => st.calibration);
+  }
+  anyPhysicalShown() {
+    for (const [id, g] of this.sampleGroups) if (g.children.length && this.isPhysical(this.findSample(id))) return true;
+    return false;
+  }
+  calibrationFor(structure) {
+    return this.isPhysical(this.findSample(structure.sampleId)) ? structure.calibration || null : null;
+  }
+
   normalizeSample(sampleId) {
     const g = this.sampleGroups.get(sampleId);
     const sample = this.findSample(sampleId);
-    if (g && sample) normalizeGroup(g, sample.offset);
+    if (!g || !sample) return;
+    if (this.isPhysical(sample)) this.placePhysicalSamples();
+    else normalizeGroup(g, sample.offset);
+  }
+
+  // Every physical sample shares one centre: the middle of all their content in mm.
+  placePhysicalSamples() {
+    const groups = [...this.sampleGroups].filter(([id, g]) => g.children.length && this.isPhysical(this.findSample(id)));
+    const box = new THREE.Box3();
+    for (const [, g] of groups) box.union(localBox(g));
+    if (box.isEmpty()) return;
+    const centre = box.getCenter(new THREE.Vector3());
+    for (const [id, g] of groups) placePhysical(g, centre, this.findSample(id).offset);
+  }
+
+  // Re-place every loaded layer for the current view.scale and reframe.
+  applyScale() {
+    for (const [id, obj] of this.featureObjects) {
+      const st = this.findStructure(id);
+      if (st) applyCalibration(obj, this.calibrationFor(st));
+    }
+    for (const id of this.sampleGroups.keys()) this.normalizeSample(id);
+    updateBounds(this.pane, this.view);
+    this.syncVisibility();
+    if (this.groupCount()) this.fitStl(this.view.layout === 'overlay' ? 1.7 : 1.45);
   }
 
   // -------------------------------------------------------------------------
@@ -265,6 +304,7 @@ export class LayerController {
       this.featureObjects.set(id, object);
       const isNewGroup = !this.sampleGroups.has(structure.sampleId);
       this.getSampleGroup(structure.sampleId).add(object);
+      applyCalibration(object, this.calibrationFor(structure));
       applyColor(object, structure.color);
       this.normalizeSample(structure.sampleId);
       this.reapplyOpacity(structure);

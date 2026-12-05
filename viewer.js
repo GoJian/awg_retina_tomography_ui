@@ -18,6 +18,7 @@ import { setFill, toast, askConfirm, addHUD, wireViewEvents, buildStudyMenu, ope
 import { createLayerPanel } from './app/ui/layer-panel.js';
 import { createAnatomyPanel } from './app/ui/anatomy-panel.js';
 import { createImportPanel } from './app/ui/import-panel.js';
+import { createScaleBar } from './app/ui/scale-bar.js';
 import { createTwinPanel } from './app/ui/twin-panel.js';
 import { createWorkbench } from './core/index.js';
 
@@ -185,6 +186,7 @@ function wireControls() {
 
   // Layout (split / overlay) + anatomy group controls
   $('#layout-seg').addEventListener('click', (e) => { const b = e.target.closest('.seg-btn'); if (b) wb.setLayout(b.dataset.layout); });
+  $('#scale-seg').addEventListener('click', (e) => { const b = e.target.closest('.seg-btn'); if (b) wb.setScale(b.dataset.scale); });
   $('#an-vis').addEventListener('change', (e) => wb.anatomy.setObjectVisible(e.target.checked));
   const modelBtn = $('#model-selector'), modelMenu = $('#model-menu');
   modelBtn?.addEventListener('click', (e) => { e.stopPropagation(); modelMenu.classList.toggle('open'); });
@@ -269,6 +271,8 @@ function animate(now) {
 async function init() {
   addHUD(wb, wb.panes.glb, glbPane);
   addHUD(wb, wb.panes.stl, stlPane);
+  createScaleBar(wb, stlPane);
+  if (params.get('scale') === 'fit') wb.setScale('fit');
   wireControls();
   wireViewEvents(wb, mounts);
   layerPanel.wireEvents();

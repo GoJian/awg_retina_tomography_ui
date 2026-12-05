@@ -20,7 +20,7 @@ export {
 export { makeMaterial, applyColor, setObjectOpacity, disposeObject } from './materials.js';
 
 export {
-  OVERLAY_TARGET, localBox, normalizeGroup, fitDistance, fitBox, fitToObject, unionBoxOfGroups,
+  OVERLAY_TARGET, UNITS_PER_MM, applyCalibration, placePhysical, localBox, normalizeGroup, fitDistance, fitBox, fitToObject, unionBoxOfGroups,
 } from './framing.js';
 
 export {

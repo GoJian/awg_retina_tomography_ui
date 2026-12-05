@@ -243,7 +243,7 @@ describe('label overrides', () => {
     const [s1, f10] = (await loadCSVData(MANIFEST_URL)).samples;
     assert.equal(s1.label, 'F10 mouse eye · whole scan');
     assert.equal(s1.id, 'sample_1', 'the id still derives from the manifest name');
-    assert.deepEqual(s1.structures.map((s) => s.label), ['Eye and orbit', 'Globe wall (sclera)']);
+    assert.deepEqual(s1.structures.map((s) => s.label), ['Whole eye (all tissue)', 'Bright shell (lens?)']);
     assert.equal(s1.structures[1].id, 'sample_1__feature');
     assert.equal(f10.label, 'F10 mouse eye · ocular layers');
     assert.equal(f10.id, 'f10_ocular_layers');
@@ -268,10 +268,10 @@ describe('label overrides', () => {
     assert.equal(demo.label, 'F10 mouse eye · whole scan · copy');
   });
 
-  test('the globe wall joins the sclera compartment of the twin', async () => {
+  test('the renamed whole-scan meshes join no twin compartment', async () => {
     const { compartmentOf } = await importFresh('core/twin.js');
-    assert.equal(compartmentOf('Globe wall (sclera)'), 'sclera');
-    assert.equal(compartmentOf('Eye and orbit'), null);
+    assert.equal(compartmentOf('Bright shell (lens?)'), null);
+    assert.equal(compartmentOf('Whole eye (all tissue)'), null);
   });
 });
 
@@ -305,6 +305,33 @@ describe('provenance', () => {
       'Sample 1,,feature,Example Feature,https://hf.test/feature.stl,',
     ].join('\n')));
     assert.deepEqual(s.structures.map((t) => t.provenance), ['segmented', 'segmented']);
+  });
+});
+
+describe('calibration', () => {
+  test('reads mm_per_unit and axes columns', async () => {
+    const { parseManifest } = await importFresh('data-loader.js');
+    const [s] = parseManifest([
+      'sample_name,file_name,seg_mesh_link,mm_per_unit,axes',
+      'A,x,a.glb,0.0045,', 'A,y,b.glb,1,ZYX', 'A,z,c.glb,,', 'A,w,d.glb,-2,xyz', 'A,v,e.glb,1,xxy',
+    ].join('\n'));
+    assert.deepEqual(s.structures.map((t) => t.calibration), [
+      { mmPerUnit: 0.0045, axes: 'xyz' }, { mmPerUnit: 1, axes: 'zyx' }, null, null, { mmPerUnit: 1, axes: 'xyz' },
+    ]);
+  });
+
+  test('the published samples get their calibration, even with ?labels=original', async () => {
+    setLocation('?demo=off&labels=original');
+    const csv = [HEADER,
+      'Sample 1,,eye,Primary Structure,https://hf.test/eye.stl,',
+      'F10 ocular layers,,sclera,Sclera,https://hf.test/F10/sclera.glb,',
+      'Mine,,m,M,https://hf.test/m.glb,'].join('\n');
+    globalThis.fetch = makeFetch({ [MANIFEST_URL]: { body: csv } });
+    const { loadCSVData } = await importFresh('data-loader.js');
+    const [s1, f10, mine] = (await loadCSVData(MANIFEST_URL)).samples;
+    assert.deepEqual(s1.structures[0].calibration, { mmPerUnit: 0.00449994, axes: 'xyz' });
+    assert.deepEqual(f10.structures[0].calibration, { mmPerUnit: 1, axes: 'zyx' });
+    assert.equal(mine.structures[0].calibration, null);
   });
 });
 

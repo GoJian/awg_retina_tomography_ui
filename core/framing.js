@@ -12,6 +12,59 @@ import * as THREE from 'three';
 export const OVERLAY_TARGET = 100;
 
 /**
+ * @type {number} world units per millimetre in the physical scale: every
+ * calibrated sample shares it, so a 3.4 mm eye is about OVERLAY_TARGET across.
+ */
+export const UNITS_PER_MM = 30;
+
+const _cal = new THREE.Matrix4();
+const _base = new THREE.Matrix4();
+
+/**
+ * Put one loaded layer into millimetres — or back to its file units.
+ * `calibration.mmPerUnit` is the size of one mesh unit in mm (4.5 µm voxels →
+ * 0.0045) and `calibration.axes` names, for world x, y and z, the file axis
+ * each takes ('xyz' as is; 'zyx' swaps x and z, as a mesh built from a
+ * numpy volume indexed [z, y, x] needs). The layer's own transform from the
+ * file is kept underneath (recorded once in userData.fileMatrix).
+ * @param {THREE.Object3D} object mutated: position, quaternion, scale.
+ * @param {{mmPerUnit: number, axes?: string}|null} calibration null restores the file transform.
+ * @returns {void}
+ */
+export function applyCalibration(object, calibration) {
+  if (!object.userData.fileMatrix) { object.updateMatrix(); object.userData.fileMatrix = object.matrix.clone(); }
+  _base.copy(object.userData.fileMatrix);
+  if (calibration && calibration.mmPerUnit > 0) {
+    const axes = /^[xyz]{3}$/.test(calibration.axes || '') && new Set(calibration.axes).size === 3 ? calibration.axes : 'xyz';
+    const k = calibration.mmPerUnit;
+    const row = (c) => [0, 1, 2].map((j) => ('xyz'[j] === c ? k : 0));
+    const [a, b, c] = [...axes].map(row);
+    _cal.set(a[0], a[1], a[2], 0, b[0], b[1], b[2], 0, c[0], c[1], c[2], 0, 0, 0, 0, 1);
+    _base.premultiply(_cal);
+  }
+  _base.decompose(object.position, object.quaternion, object.scale);
+}
+
+/**
+ * Place a calibrated sample group in the shared physical space: content in mm,
+ * scaled by UNITS_PER_MM about a common centre `centreMm`, then the sample's
+ * offset (fractions of `target`, as for normalizeGroup).
+ * @param {THREE.Object3D} node mutated: scale and position.
+ * @param {THREE.Vector3} centreMm the centre every physical sample shares.
+ * @param {{x: number, y: number, z: number}} [offset]
+ * @param {number} [target=OVERLAY_TARGET]
+ * @returns {void}
+ */
+export function placePhysical(node, centreMm, offset = { x: 0, y: 0, z: 0 }, target = OVERLAY_TARGET) {
+  node.scale.setScalar(UNITS_PER_MM);
+  node.position.set(
+    offset.x * target - UNITS_PER_MM * centreMm.x,
+    offset.y * target - UNITS_PER_MM * centreMm.y,
+    offset.z * target - UNITS_PER_MM * centreMm.z
+  );
+}
+
+/**
  * Bounding box of a node's *content*, ignoring the node's own transform.
  *
  * It gets there by zeroing that transform, measuring, then restoring it

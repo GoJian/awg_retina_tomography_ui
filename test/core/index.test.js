@@ -46,6 +46,9 @@ const SURFACE = {
   setObjectOpacity:      [materials,     'function'],
   disposeObject:         [materials,     'function'],
   OVERLAY_TARGET:        [framing,       'number'],
+  UNITS_PER_MM:          [framing,       'number'],
+  applyCalibration:      [framing,       'function'],
+  placePhysical:         [framing,       'function'],
   localBox:              [framing,       'function'],
   normalizeGroup:        [framing,       'function'],
   fitDistance:           [framing,       'function'],
@@ -94,7 +97,7 @@ const NOT_ON_BARREL = ['headlessAdapters', 'stubElement', 'struct', 'muscle', 's
 describe('core/index.js barrel', () => {
   test('exports exactly the documented surface — no more, no less', () => {
     assert.deepEqual(Object.keys(core).sort(), Object.keys(SURFACE).sort());
-    assert.equal(Object.keys(core).length, 53);
+    assert.equal(Object.keys(core).length, 56);
   });
 
   for (const [name, [source, type]] of Object.entries(SURFACE)) {

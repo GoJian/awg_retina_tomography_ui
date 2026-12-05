@@ -875,3 +875,47 @@ describe('clear()', () => {
     assert.deepEqual(ctx.events, [{ evt: 'layers:visible', anyVisible: false, visibleIds: [] }]);
   });
 });
+
+// ---------------------------------------------------------------------------
+//  Physical scale
+// ---------------------------------------------------------------------------
+describe('physical scale', () => {
+  // The same mesh file in two samples, calibrated as 1 mm and 0.5 mm per unit.
+  function calibrated(scale) {
+    const a = structure('a', 's1', { calibration: { mmPerUnit: 1, axes: 'xyz' } });
+    const c = structure('c', 's2', { path: 'a.stl', calibration: { mmPerUnit: 0.5, axes: 'xyz' } });
+    const ctx = makeCtx({ view: { scale }, samples: [sample('s1', [a]), sample('s2', [c])] });
+    return { ...ctx, a, c };
+  }
+  const worldSize = (o) => new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+
+  test('physical: samples keep their true relative size about one shared centre', async () => {
+    const { layers, a, c } = calibrated('physical');
+    await layers.load(a); await layers.load(c);
+    const A = worldSize(layers.featureObjects.get('a')), C = worldSize(layers.featureObjects.get('c'));
+    near(C.x / A.x, 0.5);
+    assert.ok(layers.anyPhysicalShown());
+    const g1 = layers.sampleGroups.get('s1'), g2 = layers.sampleGroups.get('s2');
+    near(g1.scale.x, g2.scale.x);
+  });
+
+  test('fit: each sample fills the workspace on its own; switching back and forth re-places them', async () => {
+    const { layers, view, a, c } = calibrated('fit');
+    await layers.load(a); await layers.load(c);
+    const A = worldSize(layers.featureObjects.get('a')), C = worldSize(layers.featureObjects.get('c'));
+    near(Math.max(A.x, A.y, A.z), OVERLAY_TARGET);
+    near(Math.max(C.x, C.y, C.z), OVERLAY_TARGET);
+    assert.ok(!layers.anyPhysicalShown());
+    view.scale = 'physical'; layers.applyScale();
+    near(worldSize(layers.featureObjects.get('c')).x / worldSize(layers.featureObjects.get('a')).x, 0.5);
+  });
+
+  test('a sample without calibration falls back to fit, even in physical mode', async () => {
+    const a = structure('a', 's1');
+    const { layers } = makeCtx({ view: { scale: 'physical' }, samples: [sample('s1', [a])] });
+    await layers.load(a);
+    const S = worldSize(layers.featureObjects.get('a'));
+    near(Math.max(S.x, S.y, S.z), OVERLAY_TARGET);
+    assert.ok(!layers.anyPhysicalShown());
+  });
+});

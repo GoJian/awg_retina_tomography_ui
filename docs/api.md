@@ -59,6 +59,7 @@ downloaded until you call `anatomy.load()` or `layers.load(...)`.
 | `setSync(on)` | Lock or unlock the two panes' orbits at their current offset. Emits `sync` **before** (un)linking, so a listener sees the new state. |
 | `setAutoRotate(on)` | Orbit both panes while idle. Emits `autorotate`. |
 | `setGrid(on)` | Show the ground grid (hidden anyway while the bounds are empty). Emits `grid`. |
+| `setScale(mode)` | `'physical'` (default): calibrated samples drawn in shared millimetres about one centre; `'fit'`: each sample normalised to fill the view. Re-places every loaded layer and reframes. Emits `scale`. |
 | `setGlobalOpacity(v)` | 0–1 multiplier over every layer's own opacity. Emits `opacity`. |
 | `setLinkOffsets(on)` | Move every sample's offset together; turning it on snaps every sample to the first one's offset (each snap emits `sample:offset`). Emits `linkoffsets`. |
 | `setSolidFill(on)` | Swap the F10 coats for their solid-slab variants. Emits `solidfill`, then **returns the promise** of reloading every affected layer — await it if you need the reload finished. |
@@ -331,6 +332,9 @@ you; they are exported because a consumer driving panes directly needs them.
 | Export | Contract |
 |---|---|
 | `OVERLAY_TARGET` | `100` — the size every group is normalised to, so samples and the anatomy share one space. |
+| `UNITS_PER_MM` | `30` — world units per millimetre in the physical scale. |
+| `applyCalibration(object, cal)` | Put a loaded layer into mm: `cal.mmPerUnit` and `cal.axes` (`'xyz'`, `'zyx'`, …); `null` restores the file transform. |
+| `placePhysical(group, centreMm, offset)` | Scale a calibrated sample group by `UNITS_PER_MM` about a shared centre, then apply its offset. |
 | `localBox(node)` | The bounding box of a node's content, ignoring the node's own transform. |
 | `normalizeGroup(node, offset, target)` | Scale a group to `target`, centre it, then displace it by `offset` (a fraction of `target`). |
 | `fitDistance({ fov, aspect }, maxDim, offset)` | The camera distance at which a sphere of diameter `maxDim` fills the *tighter* of the vertical and horizontal fields of view — which is what keeps a wide subject from being cropped in a tall pane. |

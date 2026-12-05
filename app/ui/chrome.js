@@ -111,6 +111,12 @@ export function wireViewEvents(wb, mounts) {
   wb.on('clip', (c) => {
     document.querySelectorAll('.slice-toggle input').forEach((cb) => { cb.checked = c[cb.dataset.axis].on; });
   });
+  wb.on('scale', ({ scale }) => {
+    document.querySelectorAll('#scale-seg .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.scale === scale));
+    $('#scale-desc').textContent = scale === 'fit'
+      ? 'Each sample fills the view · not to scale'
+      : 'True size in mm · samples share one origin';
+  });
   wb.on('layout', ({ layout }) => {
     document.querySelectorAll('#layout-seg .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.layout === layout));
     document.body.classList.toggle('overlay-layout', layout === 'overlay');

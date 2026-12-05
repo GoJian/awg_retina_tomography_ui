@@ -120,7 +120,7 @@ export async function loadCSVData(csvUrl) {
   const res = await fetchManifest(url);
   const text = await res.text();
 
-  samplesData.samples = parseManifest(text);
+  samplesData.samples = applyCalibrationDefaults(parseManifest(text));
   if (new URLSearchParams(location.search).get('labels') !== 'original') applyLabelOverrides(samplesData.samples);
   if (new URLSearchParams(location.search).get('demo') !== 'off') addDemoSample();
   return samplesData;
@@ -132,12 +132,16 @@ export async function loadCSVData(csvUrl) {
 // seg_mesh_label. Only `label` changes: ids, paths and colours stay as the
 // manifest made them, so optimized meshes, saved state and element ids are
 // untouched. `?labels=original` shows the manifest's names.
-//   - "Sample 1" and "F10 ocular layers" are the same F10 µCT scan,
-//     segmented twice;
-//   - "Primary Structure" is the whole segmentation: the globe plus the
-//     surrounding orbital tissue;
-//   - "Example Feature" is a thin (~20 voxel) closed spherical shell just
-//     outside the globe's cavity, matching F10's sclera ring: the globe wall.
+//   - "Sample 1" and "F10 ocular layers" are the same F10 µCT scan (4.5 µm
+//     voxels, 3.4 mm field), segmented twice;
+//   - "Primary Structure" is all the tissue segmented from the scan: a bright
+//     spherical shell plus the thin folded sheets around it, out to ~1.5 mm
+//     radius;
+//   - "Example Feature" is that bright shell alone: ~1.85 mm across with a
+//     ~100 µm rim and a uniform core, matching the bright ring in the CT
+//     slices to a few voxels. Its size (an adult mouse globe is ~3.3 mm, its
+//     lens ~2 mm) and the empty core point to the lens surface rather than
+//     the globe wall. Unconfirmed, so the name says so.
 export const LABEL_OVERRIDES = {
   samples: {
     'Sample 1': 'F10 mouse eye · whole scan',
@@ -145,8 +149,8 @@ export const LABEL_OVERRIDES = {
   },
   structures: {
     'Sample 1': {
-      'Primary Structure': 'Eye and orbit',
-      'Example Feature': 'Globe wall (sclera)',
+      'Primary Structure': 'Whole eye (all tissue)',
+      'Example Feature': 'Bright shell (lens?)',
     },
   },
   // Provenance when the manifest row states none: both whole-scan meshes are
@@ -157,11 +161,31 @@ export const LABEL_OVERRIDES = {
   // Shown in the layer's tooltip when the manifest row has no notes of its own.
   notes: {
     'Sample 1': {
-      'Primary Structure': 'whole segmentation: the globe and the orbital tissue around it',
-      'Example Feature': 'thin closed shell just outside the globe cavity; identified from its geometry as the sclera',
+      'Primary Structure': 'all tissue segmented from the scan: the bright shell and the thin folded sheets around it (out to ~1.5 mm radius)',
+      'Example Feature': 'the bright ring of the CT: a ~1.85 mm sphere with a ~100 µm rim and a uniform core. Its size and empty core suggest the lens surface; unconfirmed',
     },
   },
 };
+
+// Physical calibration of the published samples when the manifest gives none
+// (columns `mm_per_unit` and `axes`). Sample 1's meshes are in voxels of the
+// scan (Image Pixel Size 4.49994 µm in its reconstruction log); the F10 coats
+// are in mm with x and z swapped (a [z, y, x]-indexed volume) — their centre
+// lands within ~5 voxels of Sample 1's once swapped back. Applied whatever
+// ?labels= says: units are data, not naming.
+export const CALIBRATIONS = {
+  'Sample 1': { mmPerUnit: 0.00449994, axes: 'xyz' },
+  'F10 ocular layers': { mmPerUnit: 1, axes: 'zyx' },
+};
+
+/** Give every structure of a known sample its calibration, unless it has one. */
+export function applyCalibrationDefaults(samples, table = CALIBRATIONS) {
+  for (const sample of samples) {
+    const cal = table[sample.label];
+    if (cal) for (const st of sample.structures) st.calibration ??= { ...cal };
+  }
+  return samples;
+}
 
 /**
  * Rename samples and structures in place by LABEL_OVERRIDES, matching each on
@@ -197,6 +221,14 @@ export const PROVENANCE = {
   segmented: { label: 'Segmented', short: 'CT', text: 'Traced from the micro-CT data' },
   modeled: { label: 'Modeled', short: 'MODEL', text: 'Placed by geometry and thickness priors; the scan has no contrast for it' },
 };
+
+/** `mm_per_unit` / `axes` cells as a calibration, or null when there is no positive scale. */
+export function parseCalibration(mm = '', axes = '') {
+  const k = Number(mm);
+  if (!(String(mm).trim() && Number.isFinite(k) && k > 0)) return null;
+  const a = String(axes).trim().toLowerCase();
+  return { mmPerUnit: k, axes: /^[xyz]{3}$/.test(a) && new Set(a).size === 3 ? a : 'xyz' };
+}
 
 /** A `provenance` cell as 'segmented' | 'modeled' | null. */
 export function normalizeProvenance(v = '') {
@@ -237,6 +269,8 @@ export function parseManifest(text) {
   const iLink = col('seg_mesh_link');
   const iNotes = col('notes');
   const iProv = col('provenance');
+  const iMm = col('mm_per_unit');
+  const iAxes = col('axes');
 
   const byName = new Map();
   colorIndex = 0;
@@ -267,6 +301,7 @@ export function parseManifest(text) {
       kind: fileKind(link),
       notes: iNotes >= 0 ? v[iNotes] : '',
       provenance: normalizeProvenance(iProv >= 0 ? v[iProv] : '') || inferProvenance(iNotes >= 0 ? v[iNotes] : ''),
+      calibration: parseCalibration(iMm >= 0 ? v[iMm] : '', iAxes >= 0 ? v[iAxes] : ''),
       color: nextColor(),
       opacity: 1.0,       // structures render as solid volumes by default (X-ray toggle to see inside)
       bytes: null,        // filled in asynchronously by probeSizes()
