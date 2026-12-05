@@ -133,6 +133,25 @@
 
     <!-- ---------- Right rail ---------- -->
     <aside id="rail-right" class="rail">
+      <!-- Digital twin (experimental): molecular data joined to the segmentation -->
+      <section class="rail-sec" id="twin-sec">
+        <div class="sec-head"><span>MOLECULAR</span><span class="chip">TWIN · PREVIEW</span></div>
+        <label class="inline-toggle" style="margin-top:0" title="Colour each segmented layer by the molecular value measured in that compartment">
+          <span>Colour layers by data</span>
+          <span class="switch"><input type="checkbox" id="twin-on" /><span class="knob"></span></span>
+        </label>
+        <div class="seg twin-seg" id="twin-mode">
+          <button class="seg-btn active" data-mode="rna"><span>RNA-seq</span></button>
+          <button class="seg-btn" data-mode="meth"><span>DNA meth.</span></button>
+          <button class="seg-btn" data-mode="pathway"><span>Pathway</span></button>
+        </div>
+        <select id="twin-pick" class="text-field mono twin-pick" aria-label="Gene or pathway"></select>
+        <div class="twin-legend"><span class="mono" id="twin-leg-min">−1.2</span><span class="twin-ramp"></span><span class="mono" id="twin-leg-max">+1.2</span><span class="mono twin-unit" id="twin-leg-unit">log2FC</span></div>
+        <div id="twin-readout"></div>
+        <div class="sec-head twin-sub"><span>PREDICTED FUNCTION</span></div>
+        <div id="twin-predict"></div>
+        <div class="twin-note mono" id="twin-status">Loading molecular table…</div>
+      </section>
       <section class="rail-sec">
         <div class="sec-head"><span>VIEW</span></div>
         <div class="seg seg-2" id="layout-seg">

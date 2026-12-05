@@ -514,3 +514,25 @@ body.dropping #drop-hint { display: flex; }
   #stat-tris, #stat-fps, #statusbar .bar-div { display: none; }  /* avoid status overflow */
   #topbar a.icon-btn, .avatar, #topbar .bar-div { display: none; }  /* declutter top bar */
 }
+
+/* ----------------------------- Digital twin (experimental) --------------- */
+#rail-right { overflow-y: auto; }
+#twin-sec .twin-seg { margin-top: 12px; }
+#twin-sec .twin-seg .seg-btn { padding: 7px 4px; }
+#twin-sec .twin-pick { width: 100%; margin-top: 10px; }
+.twin-legend { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 6px; margin-top: 10px; font-size: 10px; color: var(--t-muted); }
+.twin-ramp { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #3b82f6, #d9dde3, #ef4444); }
+.twin-unit { color: var(--t-2); }
+#twin-readout { margin-top: 10px; display: grid; gap: 4px; }
+.twin-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; font-size: 11.5px; color: var(--t-2); }
+.twin-sw { width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.twin-v { font-size: 11px; color: var(--mono-v); }
+.twin-sub { margin: 14px 0 8px; }
+#twin-predict { display: grid; gap: 6px; }
+.twin-pred { padding: 7px 9px; border-radius: 7px; background: var(--inset-2); border-left: 3px solid #ef4444; }
+.twin-pred.down { border-left-color: #3b82f6; }
+.twin-pred-h { display: flex; justify-content: space-between; gap: 6px; font-size: 9.5px; color: var(--t-muted); letter-spacing: .04em; }
+.twin-pred-t { font-size: 11.5px; color: var(--t-body); margin-top: 3px; line-height: 1.35; }
+.twin-pred-d { font-size: 9.5px; color: var(--ac); margin-top: 3px; }
+.twin-note { font-size: 10px; color: var(--t-muted); margin-top: 10px; line-height: 1.4; }
+#twin-sec.illustrative .twin-note { color: #ebb46e; }

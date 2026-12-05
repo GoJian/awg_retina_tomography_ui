@@ -39,3 +39,7 @@ export { HEAVY_BYTES, solidVariant, effectivePath, LayerController } from './lay
 export { ANATOMY_VIEW_DIR, AnatomyController } from './anatomy.js';
 
 export { createWorkbench } from './workbench.js';
+
+export {
+  COMPARTMENTS, PATHWAYS, NO_DATA_COLOR, compartmentOf, parseMolecular, geneValue, pathwayScore, predict, divergingColor,
+} from './twin.js';

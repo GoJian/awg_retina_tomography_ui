@@ -18,6 +18,7 @@ import { setFill, toast, askConfirm, addHUD, wireViewEvents, buildStudyMenu, ope
 import { createLayerPanel } from './app/ui/layer-panel.js';
 import { createAnatomyPanel } from './app/ui/anatomy-panel.js';
 import { createImportPanel } from './app/ui/import-panel.js';
+import { createTwinPanel } from './app/ui/twin-panel.js';
 import { createWorkbench } from './core/index.js';
 
 // ---------------------------------------------------------------------------
@@ -63,6 +64,9 @@ const mounts = { glb: mountPane(wb.panes.glb, glbPane), stl: mountPane(wb.panes.
 const layerPanel = createLayerPanel(wb, io);
 const anatomyPanel = createAnatomyPanel(wb, io);
 const importPanel = createImportPanel({ onFiles: importFiles, onManifestUrl: loadManifest });
+// Digital twin (experimental): molecular data joined to the segmentation by
+// layer label; `?twin=<csv>` swaps in another molecular table.
+const twinPanel = createTwinPanel(wb);
 
 // ---------------------------------------------------------------------------
 //  Datasets: the manifest at start, a manifest URL, or the user's own files
@@ -271,6 +275,7 @@ async function init() {
   wireAnatomyUrl();
   anatomyPanel.wireEvents();
   importPanel.wire();
+  twinPanel.wire(params.get('twin'));
   wireDivider();
   wb.setRenderMode('surface');
   anatomyPanel.buildModelMenu();

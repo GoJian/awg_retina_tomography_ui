@@ -1,0 +1,40 @@
+seg_mesh_label,gene,cell_type,log2fc,padj,meth_delta_beta,source
+Retina,Rho,rod photoreceptor,-0.35,0.04,0.05,ILLUSTRATIVE — not measured
+Retina,Gnat1,rod photoreceptor,-0.30,0.06,0.03,ILLUSTRATIVE — not measured
+Retina,Pde6b,rod photoreceptor,-0.25,0.09,0.02,ILLUSTRATIVE — not measured
+Retina,Rcvrn,photoreceptor,-0.20,0.12,0.01,ILLUSTRATIVE — not measured
+Retina,Opn1mw,cone photoreceptor,-0.15,0.20,0.00,ILLUSTRATIVE — not measured
+Retina,Rbpms,retinal ganglion cell,-0.20,0.15,0.02,ILLUSTRATIVE — not measured
+Retina,Gfap,Müller glia / astrocyte,1.10,0.001,-0.06,ILLUSTRATIVE — not measured
+Retina,Glul,Müller glia,0.30,0.10,-0.01,ILLUSTRATIVE — not measured
+Retina,Vegfa,mixed,0.40,0.05,-0.02,ILLUSTRATIVE — not measured
+Retina,Hmox1,mixed,0.90,0.003,-0.04,ILLUSTRATIVE — not measured
+Retina,Sod2,mixed,0.50,0.02,-0.01,ILLUSTRATIVE — not measured
+Retina,Nqo1,mixed,0.60,0.01,-0.02,ILLUSTRATIVE — not measured
+RPE,Rpe65,RPE,-0.40,0.03,0.08,ILLUSTRATIVE — not measured
+RPE,Lrat,RPE,-0.30,0.05,0.04,ILLUSTRATIVE — not measured
+RPE,Rlbp1,RPE,-0.25,0.08,0.03,ILLUSTRATIVE — not measured
+RPE,Best1,RPE,-0.20,0.11,0.02,ILLUSTRATIVE — not measured
+RPE,Tyr,RPE / melanocyte,0.10,0.40,0.00,ILLUSTRATIVE — not measured
+RPE,Mertk,RPE,-0.30,0.06,0.03,ILLUSTRATIVE — not measured
+RPE,Vegfa,RPE,0.70,0.01,-0.03,ILLUSTRATIVE — not measured
+RPE,Hmox1,RPE,1.20,0.001,-0.05,ILLUSTRATIVE — not measured
+RPE,Sod2,RPE,0.60,0.02,-0.02,ILLUSTRATIVE — not measured
+RPE,Nqo1,RPE,0.80,0.004,-0.03,ILLUSTRATIVE — not measured
+Choroid,Pecam1,endothelium,0.30,0.08,-0.01,ILLUSTRATIVE — not measured
+Choroid,Cdh5,endothelium,0.20,0.15,0.00,ILLUSTRATIVE — not measured
+Choroid,Plvap,fenestrated endothelium,0.90,0.002,-0.04,ILLUSTRATIVE — not measured
+Choroid,Kdr,endothelium,0.50,0.03,-0.02,ILLUSTRATIVE — not measured
+Choroid,Pdgfrb,pericyte,0.30,0.09,-0.01,ILLUSTRATIVE — not measured
+Choroid,Vegfa,mixed,0.60,0.02,-0.02,ILLUSTRATIVE — not measured
+Choroid,Hmox1,mixed,0.70,0.01,-0.03,ILLUSTRATIVE — not measured
+Choroid,Sod2,mixed,0.30,0.10,-0.01,ILLUSTRATIVE — not measured
+Sclera,Col1a1,scleral fibroblast,-0.60,0.01,0.07,ILLUSTRATIVE — not measured
+Sclera,Col1a2,scleral fibroblast,-0.50,0.02,0.05,ILLUSTRATIVE — not measured
+Sclera,Dcn,scleral fibroblast,-0.30,0.07,0.02,ILLUSTRATIVE — not measured
+Sclera,Bgn,scleral fibroblast,-0.20,0.14,0.01,ILLUSTRATIVE — not measured
+Sclera,Mmp2,scleral fibroblast,0.80,0.004,-0.05,ILLUSTRATIVE — not measured
+Sclera,Timp1,scleral fibroblast,0.90,0.003,-0.04,ILLUSTRATIVE — not measured
+Sclera,Sod2,scleral fibroblast,0.20,0.20,0.00,ILLUSTRATIVE — not measured
+Vitreous,Optc,hyalocyte / ciliary,-0.10,0.50,0.01,ILLUSTRATIVE — not measured
+Vitreous,Col2a1,hyalocyte / ciliary,-0.20,0.30,0.02,ILLUSTRATIVE — not measured

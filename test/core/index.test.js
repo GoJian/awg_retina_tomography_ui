@@ -24,6 +24,7 @@ import * as meshParsers from '../../core/mesh-parsers.js';
 import * as layers from '../../core/layers.js';
 import * as anatomy from '../../core/anatomy.js';
 import * as workbench from '../../core/workbench.js';
+import * as twin from '../../core/twin.js';
 import { headlessAdapters } from '../../core/adapters-headless.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -73,6 +74,15 @@ const SURFACE = {
   ANATOMY_VIEW_DIR:      [anatomy,       'object'],
   AnatomyController:     [anatomy,       'function'],
   createWorkbench:       [workbench,     'function'],
+  COMPARTMENTS:          [twin,          'object'],
+  PATHWAYS:              [twin,          'object'],
+  NO_DATA_COLOR:         [twin,          'number'],
+  compartmentOf:         [twin,          'function'],
+  parseMolecular:        [twin,          'function'],
+  geneValue:             [twin,          'function'],
+  pathwayScore:          [twin,          'function'],
+  predict:               [twin,          'function'],
+  divergingColor:        [twin,          'function'],
 };
 
 // Exported by a core module but intentionally kept off the barrel.
@@ -81,7 +91,7 @@ const NOT_ON_BARREL = ['headlessAdapters', 'stubElement', 'struct', 'muscle', 's
 describe('core/index.js barrel', () => {
   test('exports exactly the documented surface — no more, no less', () => {
     assert.deepEqual(Object.keys(core).sort(), Object.keys(SURFACE).sort());
-    assert.equal(Object.keys(core).length, 42);
+    assert.equal(Object.keys(core).length, 51);
   });
 
   for (const [name, [source, type]] of Object.entries(SURFACE)) {
@@ -113,7 +123,7 @@ describe('core/index.js barrel', () => {
     assert.doesNotMatch(src, /from\s+['"][^'"]*adapters-headless/);
     // Pure re-exports: every statement is an `export … from` and nothing else runs.
     const statements = src.replace(/\/\/[^\n]*/g, '').split(';').map((s) => s.trim()).filter(Boolean);
-    assert.equal(statements.length, 11);   // one per source module
+    assert.equal(statements.length, 12);   // one per source module
     for (const s of statements) assert.match(s, /^export\s*\{[\s\S]*\}\s*from\s*'\.\/[a-z-]+\.js'$/);
   });
 
