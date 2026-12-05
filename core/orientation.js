@@ -2,8 +2,9 @@
 //  orientation.js — mirroring one pane's orbit orientation onto another.
 //  applyOrientation() aims a pane's camera at its controls target from a given
 //  azimuth / polar angle at its current distance; mirror() copies one pane's
-//  angles onto a second pane behind a re-entrancy guard; CameraSync links two
-//  panes' OrbitControls 'change' events so they stay in step. Three-only. The
+//  angles onto a second pane behind a re-entrancy guard; CameraSync locks two
+//  panes' orbits together at the offset they had when linked, so turning one
+//  turns the other by the same amount without snapping either. Three-only. The
 //  sync flag has one owner — `CameraSync.enabled` — and the app only ever asks
 //  it to link() / unlink().
 // ============================================================================
@@ -50,42 +51,68 @@ export function mirror(from, to, guard = { isSyncing: false }) {
   guard.isSyncing = false;
 }
 
+// Keep a polar angle off the poles: OrbitControls degenerates at exactly 0 / π.
+const POLE_EPS = 1e-4;
+const clampPolar = (p) => Math.min(Math.PI - POLE_EPS, Math.max(POLE_EPS, p));
+// Wrap an angle into (-π, π].
+const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+
 /**
- * Keeps two panes' orbit orientation in step. The two listener closures are
- * created once so the add/removeEventListener pairs match; `link()` mirrors
- * `a` onto `b` immediately, then each pane follows the other's 'change'.
- * `enabled` is read-only from outside — link()/unlink() are the only writers.
+ * Locks two panes' orbit orientation together *as they are*. link() records
+ * the angular offset between the panes (b minus a, azimuth and polar) and
+ * moves neither; from then on a move on either pane turns the other by the
+ * same amount, so the offset is held. Each pane keeps its own distance and
+ * target. The two listener closures are created once so the add/remove pairs
+ * match. `enabled` is read-only from outside — link()/unlink() are the only
+ * writers.
  */
 export class CameraSync {
   #enabled = false;
 
   /**
-   * @param {object} a first pane (as accepted by applyOrientation / mirror).
+   * @param {object} a first pane (as accepted by applyOrientation).
    * @param {object} b second pane.
    */
   constructor(a, b) {
     this.a = a;
     this.b = b;
     this.isSyncing = false;
-    this.aToB = () => mirror(a, b, this);
-    this.bToA = () => mirror(b, a, this);
+    /** b's orientation relative to a, in radians, captured by link(). */
+    this.offset = { az: 0, polar: 0 };
+    this.aToB = () => this.#follow(a, b, 1);
+    this.bToA = () => this.#follow(b, a, -1);
   }
 
   /** @returns {boolean} whether the panes are currently linked. */
   get enabled() { return this.#enabled; }
 
+  // Place `to` at `from`'s angles plus (sign = 1) or minus (sign = -1) the
+  // offset. The guard breaks the loop: applyOrientation's controls.update()
+  // fires 'change' on `to`, whose own listener would otherwise answer back.
+  #follow(from, to, sign) {
+    if (this.isSyncing) return;
+    this.isSyncing = true;
+    applyOrientation(to,
+      from.controls.getAzimuthalAngle() + sign * this.offset.az,
+      clampPolar(from.controls.getPolarAngle() + sign * this.offset.polar));
+    this.isSyncing = false;
+  }
+
   /**
-   * Calling link() twice adds no duplicate listeners: three.js's
-   * EventDispatcher ignores a listener it already holds, and the two closures
-   * are created once in the constructor, so add/remove pairs match. Each call
-   * does re-mirror `a` onto `b`.
+   * Record the current offset between the panes and start following. Neither
+   * pane moves. Calling link() again re-captures the offset and adds no
+   * duplicate listeners (three.js's EventDispatcher ignores a listener it
+   * already holds).
    * @returns {void}
    */
   link() {
+    this.offset = {
+      az: wrap(this.b.controls.getAzimuthalAngle() - this.a.controls.getAzimuthalAngle()),
+      polar: this.b.controls.getPolarAngle() - this.a.controls.getPolarAngle(),
+    };
     this.#enabled = true;
     this.a.controls.addEventListener('change', this.aToB);
     this.b.controls.addEventListener('change', this.bToA);
-    mirror(this.a, this.b, this);
   }
 
   /**

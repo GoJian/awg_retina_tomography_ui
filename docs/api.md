@@ -56,7 +56,7 @@ downloaded until you call `anatomy.load()` or `layers.load(...)`.
 | `setClipPos(axis, frac)` | Move that cut; `frac` is 0–1 across the bounds. Emits `clip`. |
 | `setClipFlip(on)` | Keep the other side of every cut. Emits `clip`. |
 | `setShowPlanes(on)` | Show the translucent slice quads. Emits `clip`. |
-| `setSync(on)` | Link or unlink orbit mirroring. Emits `sync` **before** (un)linking, so a listener sees the new state. |
+| `setSync(on)` | Lock or unlock the two panes' orbits at their current offset. Emits `sync` **before** (un)linking, so a listener sees the new state. |
 | `setAutoRotate(on)` | Orbit both panes while idle. Emits `autorotate`. |
 | `setGrid(on)` | Show the ground grid (hidden anyway while the bounds are empty). Emits `grid`. |
 | `setGlobalOpacity(v)` | 0–1 multiplier over every layer's own opacity. Emits `opacity`. |
@@ -203,10 +203,13 @@ cornea at −X; a straight lateral view would show only a featureless white glob
 
 ## `wb.sync` (CameraSync)
 
-`new CameraSync(a, b)` mirrors orbit **orientation** between two panes — each
+`new CameraSync(a, b)` locks orbit **orientation** between two panes — each
 keeps its own distance and target. `enabled` is a read-only getter; `link()`
-attaches the `change` listeners and mirrors `a` onto `b` immediately;
-`unlink()` detaches them. Prefer `wb.setSync(on)`, which also emits `sync`.
+records `b`'s angular offset from `a` in `offset` (`{ az, polar }`, radians)
+and attaches the `change` listeners **without moving either pane**; from then on
+a move on either pane turns the other by the same amount, holding that offset
+(the follower's polar angle is clamped off the poles). `unlink()` detaches them.
+`wb.resetAll()` while linked reframes both panes and re-locks at the new offset. Prefer `wb.setSync(on)`, which also emits `sync`.
 
 ---
 

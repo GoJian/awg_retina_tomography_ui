@@ -140,26 +140,55 @@ describe('CameraSync', () => {
     assert.equal(s.bToA, bToA);
   });
 
-  test('link() mirrors a onto b immediately, keeping b\'s distance', () => {
+  test('link() moves neither pane and records b\'s offset from a', () => {
     const a = paneAt({ dist: 100, az: 0.6, polar: 1.3 });
     const b = paneAt({ dist: 45, az: -2.0, polar: 0.5 });
-    new CameraSync(a, b).link();
-    near(b.controls.getAzimuthalAngle(), 0.6);
-    near(b.controls.getPolarAngle(), 1.3);
-    near(b.controls.getDistance(), 45);
-    near(a.controls.getAzimuthalAngle(), 0.6, 'a is the source and does not move');
+    const ca = countChanges(a), cb = countChanges(b);
+    const s = new CameraSync(a, b);
+    s.link();
+    assert.equal(ca.n + cb.n, 0, 'no change event: nothing moved');
+    near(a.controls.getAzimuthalAngle(), 0.6);
+    near(b.controls.getAzimuthalAngle(), -2.0);
+    near(b.controls.getPolarAngle(), 0.5);
+    near(s.offset.az, -2.6);
+    near(s.offset.polar, -0.8);
   });
 
-  test('while linked, a move on either pane follows on the other', () => {
+  test('the azimuth offset is wrapped the short way round', () => {
+    const s = new CameraSync(paneAt({ az: 3.0 }), paneAt({ az: -3.0 }));
+    s.link();
+    near(s.offset.az, 2 * Math.PI - 6.0);
+  });
+
+  test('while linked, either pane turns the other by the same amount, holding the offset', () => {
+    const a = paneAt({ az: 0.2, polar: 1.2 }), b = paneAt({ dist: 60, az: 1.0, polar: 1.5 });
+    new CameraSync(a, b).link();
+    applyOrientation(a, 0.5, 1.0);            // a: +0.3 az, -0.2 polar
+    near(b.controls.getAzimuthalAngle(), 1.3);
+    near(b.controls.getPolarAngle(), 1.3);
+    applyOrientation(b, 2.0, 1.6);            // b moves: a keeps the offset behind it
+    near(a.controls.getAzimuthalAngle(), 1.2);
+    near(a.controls.getPolarAngle(), 1.3);
+    near(a.controls.getDistance(), 100);
+    near(b.controls.getDistance(), 60);
+  });
+
+  test('a follower pushed past a pole is clamped, and recovers the offset on the way back', () => {
+    const a = paneAt({ polar: 1.0 }), b = paneAt({ polar: 0.4 });
+    new CameraSync(a, b).link();
+    applyOrientation(a, 0, 0.3);              // b would be at -0.3
+    assert.ok(b.controls.getPolarAngle() > 0 && b.controls.getPolarAngle() < 0.01);
+    applyOrientation(a, 0, 1.2);
+    near(b.controls.getPolarAngle(), 0.6);
+  });
+
+  test('panes linked at the same orientation move as one', () => {
     const a = paneAt(), b = paneAt({ dist: 60 });
     new CameraSync(a, b).link();
     applyOrientation(a, 1.1, 0.7);
     sameAngles(b, a);
     applyOrientation(b, -0.4, 2.2);
-    near(a.controls.getAzimuthalAngle(), -0.4);
-    near(a.controls.getPolarAngle(), 2.2);
-    near(a.controls.getDistance(), 100);
-    near(b.controls.getDistance(), 60);
+    sameAngles(a, b);
   });
 
   test('the guard stops the mirrored change from bouncing back', () => {

@@ -42,8 +42,9 @@ quantifies exactly how much accuracy that costs.
 ## Features
 
 - **Split, synchronised views** — rotate the eye anatomy and the segmented layers
-  in tandem (the **Sync** button mirrors orbit orientation while each view keeps
-  its own zoom), or explore them independently.
+  in tandem (the **Sync** button locks the two views as they are — neither
+  jumps — and from then on turning one turns the other by the same amount,
+  while each keeps its own zoom), or explore them independently.
 - **Switchable reference eyes** — pick from three published open-source eye
   models (mesh.eye, the Feel++ CAD eye, and the Upatras OpenSim oculomotor model
   with its six extraocular muscles). Each is shipped as separate named

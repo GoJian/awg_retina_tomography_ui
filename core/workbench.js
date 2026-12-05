@@ -121,7 +121,7 @@ export function createWorkbench({ adapters, io, loaders, parsers, modelId = null
   function setShowPlanes(on) { view.clipState.showPlanes = on; emitClip(); applyRenderModeAll(); }
 
   // -------------------------------------------------------------------------
-  //  Sync (mirror orbit orientation only), auto-rotate, grid
+  //  Sync (lock orbit orientation at the current offset), auto-rotate, grid
   // -------------------------------------------------------------------------
   function setSync(on) {
     emitter.emit('sync', { on });
@@ -172,7 +172,14 @@ export function createWorkbench({ adapters, io, loaders, parsers, modelId = null
     else if (anatomy.parts.size) fitBox(pane, anatomy.focusBox(), 1.75, ANATOMY_VIEW_DIR);
     else if (pane.root.children.length && fitToObject(pane, pane.root)) updateBounds(pane, view);
   }
-  function resetAll() { resetPane('glb'); resetPane('stl'); }
+  // Both panes return to their own framing; a live sync is re-locked at the
+  // new offset rather than letting the second reset drag the first one along.
+  function resetAll() {
+    const linked = sync.enabled;
+    if (linked) sync.unlink();
+    resetPane('glb'); resetPane('stl');
+    if (linked) sync.link();
+  }
 
   function resize(id, w, h) { panes[id].resize(w, h); }
 
