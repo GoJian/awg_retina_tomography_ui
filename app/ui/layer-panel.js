@@ -8,7 +8,7 @@
 //  document only from the factory onwards.
 // ============================================================================
 
-import { resolveStructure, formatBytes } from '../../data-loader.js';
+import { resolveStructure, formatBytes, PROVENANCE } from '../../data-loader.js';
 import { HEAVY_BYTES } from '../../core/index.js';
 import { setFill, toast, askConfirm } from './chrome.js';
 
@@ -135,6 +135,9 @@ export function createLayerPanel(wb, io) {
       group.append(headRow, ctl, body);
       layerTree.appendChild(group);
     }
+    const kinds = new Set(samples.flatMap((s) => s.structures.map((st) => st.provenance)).filter((k) => PROVENANCE[k]));
+    const legend = $('#prov-legend');
+    if (legend) legend.hidden = kinds.size === 0;
     $('#layer-count').textContent = count;
     $('#meta-layers').textContent = count;
     $('#live-label').textContent = `${count} LAYER${count === 1 ? '' : 'S'}`;
@@ -189,7 +192,17 @@ export function createLayerPanel(wb, io) {
     const sizeEl = span('layer-size', '');
     const nameEl = span('layer-name', structure.label);
     nameEl.title = structure.notes ? `${structure.label} — ${structure.notes}` : structure.label;   // full name when the rail truncates it
-    label.append(nameEl, sizeEl);
+    // Segmented (traced from the scan) vs modeled (placed by priors): say which.
+    const prov = PROVENANCE[structure.provenance];
+    const meta = document.createElement('span'); meta.className = 'layer-meta';
+    if (prov) {
+      const badge = span(`prov-badge prov-${structure.provenance}`, prov.label.toUpperCase());
+      badge.title = prov.text;
+      meta.append(badge);
+      row.classList.add(`is-${structure.provenance}`);
+    }
+    meta.append(sizeEl);
+    label.append(nameEl, meta);
 
     const opacity = document.createElement('input');
     opacity.type = 'range'; opacity.min = '0'; opacity.max = '100';

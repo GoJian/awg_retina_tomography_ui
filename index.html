@@ -83,6 +83,7 @@
       <section class="rail-sec" id="anatomy-sec">
         <div class="sec-head">
           <span>ANATOMY</span>
+          <span class="chip chip-ref" title="Textbook eye models for orientation, not derived from this scan">REFERENCE</span>
           <span class="chip-count" id="anatomy-count">0</span>
         </div>
         <div class="model-picker">
@@ -101,6 +102,10 @@
 
       <section class="rail-sec rail-grow">
         <div class="sec-head"><span>LAYERS</span><span class="chip-count" id="layer-count">0</span></div>
+        <div id="prov-legend" class="prov-legend" hidden>
+          <div><span class="prov-badge prov-segmented">SEGMENTED</span> traced from the micro-CT data</div>
+          <div><span class="prov-badge prov-modeled">MODELED</span> placed by geometry and thickness priors — the scan has no contrast for these layers</div>
+        </div>
         <div id="layer-tree"></div>
       </section>
 
@@ -114,14 +119,14 @@
       <div id="drop-hint"><div class="drop-hint-card"><span class="ms">upload_file</span>Drop meshes (.glb · .gltf · .stl) or a CSV manifest to add them</div></div>
       <div id="sync-badge"><span class="ms">link</span>Rotation synced</div>
       <section id="pane-glb" class="pane" data-orient="S I R L">
-        <div class="pane-label">Eye Anatomy</div>
+        <div class="pane-label" title="Textbook eye model for orientation — not derived from this scan">Reference anatomy</div>
         <div id="glb-overlay" class="pane-overlay"></div>
       </section>
 
       <div id="divider" role="separator" aria-label="Resize panes"></div>
 
       <section id="pane-stl" class="pane" data-orient="S I R L">
-        <div class="pane-label">Segmented Layers</div>
+        <div class="pane-label" title="Layers of the F10 scan: SEGMENTED ones are traced from the micro-CT data, MODELED ones are placed by geometry and thickness priors">F10 · CT + modeled</div>
         <div id="stl-empty" class="pane-empty">
           <div class="empty-card">
             <span class="ms empty-icon">stacks</span>

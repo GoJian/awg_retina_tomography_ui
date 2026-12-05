@@ -275,6 +275,39 @@ describe('label overrides', () => {
   });
 });
 
+describe('provenance', () => {
+  test('reads a provenance column', async () => {
+    const { parseManifest } = await importFresh('data-loader.js');
+    const [s] = parseManifest([
+      'sample_name,file_name,seg_mesh_link,provenance',
+      'A,x,a.glb,segmented', 'A,y,b.glb,Modeled', 'A,z,c.glb,',
+    ].join('\n'));
+    assert.deepEqual(s.structures.map((t) => t.provenance), ['segmented', 'modeled', null]);
+  });
+
+  test('infers it from the notes when there is no column', async () => {
+    const { parseManifest } = await importFresh('data-loader.js');
+    const [s] = parseManifest([
+      'sample_name,file_name,seg_mesh_link,notes',
+      'F10,retina,r.glb,"inner neural retina — geometric (no CT contrast)"',
+      'F10,rpe,p.glb,"retinal pigment epithelium — geometric (sub-resolution)"',
+      'F10,sclera,s.glb,"outer sclera — edge-detected from the bright ring"',
+      'F10,vitreous,v.glb,"vitreous cavity — edge-detected"',
+    ].join('\n'));
+    assert.deepEqual(s.structures.map((t) => t.provenance), ['modeled', 'modeled', 'segmented', 'segmented']);
+  });
+
+  test('the published whole-scan meshes are segmented', async () => {
+    const { parseManifest, applyLabelOverrides } = await importFresh('data-loader.js');
+    const [s] = applyLabelOverrides(parseManifest([
+      HEADER,
+      'Sample 1,,eye,Primary Structure,https://hf.test/eye.stl,',
+      'Sample 1,,feature,Example Feature,https://hf.test/feature.stl,',
+    ].join('\n')));
+    assert.deepEqual(s.structures.map((t) => t.provenance), ['segmented', 'segmented']);
+  });
+});
+
 describe('fetchManifest retry', () => {
   test('recovers from the Hugging Face cold-start 405', async () => {
     let n = 0;

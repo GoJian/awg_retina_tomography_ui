@@ -536,3 +536,14 @@ body.dropping #drop-hint { display: flex; }
 .twin-pred-d { font-size: 9.5px; color: var(--ac); margin-top: 3px; }
 .twin-note { font-size: 10px; color: var(--t-muted); margin-top: 10px; line-height: 1.4; }
 #twin-sec.illustrative .twin-note { color: #ebb46e; }
+
+/* ---- Provenance: segmented (from the scan) vs modeled (from priors) ---- */
+.layer-meta { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.prov-badge { font-family: 'IBM Plex Mono', monospace; font-size: 8.5px; font-weight: 600; letter-spacing: .07em;
+  padding: 0 5px; border-radius: 4px; line-height: 14px; white-space: nowrap; flex: none; }
+.prov-segmented { color: var(--ac); background: color-mix(in oklab, var(--ac) 14%, transparent); }
+.prov-modeled { color: var(--plane-y); border: 1px dashed color-mix(in oklab, var(--plane-y) 70%, transparent); line-height: 12px; }
+.layer-row.is-modeled .layer-swatch { background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.35) 0 2px, transparent 2px 5px) !important; }
+.prov-legend { display: flex; flex-direction: column; gap: 5px; margin: 2px 0 10px; font-size: 10.5px; color: var(--t-muted); line-height: 1.35; }
+.prov-legend .prov-badge { margin-right: 4px; }
+.chip-ref { margin-left: auto; margin-right: 6px; color: var(--t-2); background: rgba(255,255,255,.06); }

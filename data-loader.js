@@ -149,6 +149,11 @@ export const LABEL_OVERRIDES = {
       'Example Feature': 'Globe wall (sclera)',
     },
   },
+  // Provenance when the manifest row states none: both whole-scan meshes are
+  // segmentations of the CT volume.
+  provenance: {
+    'Sample 1': { 'Primary Structure': 'segmented', 'Example Feature': 'segmented' },
+  },
   // Shown in the layer's tooltip when the manifest row has no notes of its own.
   notes: {
     'Sample 1': {
@@ -169,13 +174,44 @@ export function applyLabelOverrides(samples, overrides = LABEL_OVERRIDES) {
     const original = sample.label;
     const byLabel = overrides.structures?.[original] || {};
     const notes = overrides.notes?.[original] || {};
+    const prov = overrides.provenance?.[original] || {};
     for (const st of sample.structures) {
       if (!st.notes && notes[st.label]) st.notes = notes[st.label];
+      if (!st.provenance && prov[st.label]) st.provenance = prov[st.label];
       if (byLabel[st.label]) st.label = byLabel[st.label];
     }
     if (overrides.samples?.[original]) sample.label = overrides.samples[original];
   }
   return samples;
+}
+
+/**
+ * Where a layer's shape comes from:
+ *   - 'segmented': traced from the CT data itself (thresholding, edge
+ *     detection on real contrast);
+ *   - 'modeled': placed by geometry or priors where the scan has no contrast
+ *     to trace (e.g. retina, RPE and choroid bands set by thickness priors).
+ * null when the manifest does not say and the notes give no hint.
+ */
+export const PROVENANCE = {
+  segmented: { label: 'Segmented', short: 'CT', text: 'Traced from the micro-CT data' },
+  modeled: { label: 'Modeled', short: 'MODEL', text: 'Placed by geometry and thickness priors; the scan has no contrast for it' },
+};
+
+/** A `provenance` cell as 'segmented' | 'modeled' | null. */
+export function normalizeProvenance(v = '') {
+  const s = String(v).trim().toLowerCase();
+  if (/^(segmented|measured|ct|data|observed|image)/.test(s)) return 'segmented';
+  if (/^(modell?ed|model|geometric|prior|synthetic|simulated)/.test(s)) return 'modeled';
+  return null;
+}
+
+/** Guess the provenance from a row's notes when there is no `provenance` column. */
+export function inferProvenance(notes = '') {
+  const s = String(notes).toLowerCase();
+  if (/geometric|prior|modell?ed|sub-resolution|no ct contrast/.test(s)) return 'modeled';
+  if (/edge-detected|segmented|threshold|traced|from the bright/.test(s)) return 'segmented';
+  return null;
 }
 
 /**
@@ -200,6 +236,7 @@ export function parseManifest(text) {
   const iLabel = col('seg_mesh_label');
   const iLink = col('seg_mesh_link');
   const iNotes = col('notes');
+  const iProv = col('provenance');
 
   const byName = new Map();
   colorIndex = 0;
@@ -229,6 +266,7 @@ export function parseManifest(text) {
       path: link,
       kind: fileKind(link),
       notes: iNotes >= 0 ? v[iNotes] : '',
+      provenance: normalizeProvenance(iProv >= 0 ? v[iProv] : '') || inferProvenance(iNotes >= 0 ? v[iNotes] : ''),
       color: nextColor(),
       opacity: 1.0,       // structures render as solid volumes by default (X-ray toggle to see inside)
       bytes: null,        // filled in asynchronously by probeSizes()

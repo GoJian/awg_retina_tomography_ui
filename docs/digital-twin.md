@@ -86,3 +86,18 @@ This branch loads its manifest from
 (MIT) with every link pointed at the mirror. The folder layout is identical, so
 `deriveOptimizedURL` still finds the shipped `optimized/` meshes. `main`
 still reads Kush's repo; `?dataset=<url>` overrides either.
+
+## Segmented vs modeled layers
+
+Each layer carries a provenance badge, from the manifest's `provenance`
+column (or, failing that, guessed from its notes):
+
+| Layer | Provenance | Basis |
+|---|---|---|
+| Eye and orbit, Globe wall (sclera) | SEGMENTED | segmentation of the CT volume |
+| Sclera, Vitreous (F10) | SEGMENTED | edge-detected from real CT contrast |
+| Retina, RPE, Choroid (F10) | MODELED | radial bands set by mouse thickness priors; the scan has no contrast for them (RPE is sub-resolution) |
+
+Modeled layers get a dashed amber badge and a hatched swatch. The left pane is
+labelled "Reference anatomy": its models are textbook eyes for orientation,
+not this sample. Molecular values remain ILLUSTRATIVE (see above).

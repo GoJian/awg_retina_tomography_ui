@@ -329,7 +329,8 @@ and column order does not matter:
 | `seg_mesh_link` | yes | Where the mesh is downloaded from. The extension picks the parser: `.glb` / `.gltf` are read as glTF, anything else as binary STL. For a manifest imported with its meshes, a bare file name matches a supplied file. |
 | `seg_mesh_label` | no | Display label; falls back to `file_name` when missing or empty. |
 | `sample_link` | no | Provenance link, shown as the ↗ beside the sample. Only an http(s) link (absolute, or relative to the page) is shown; any other scheme, such as `javascript:` or `data:`, is ignored. Defaults to empty. |
-| `notes` | no | Free text carried onto the structure record (parsed, but not displayed today). Defaults to empty. |
+| `notes` | no | Free text carried onto the structure record and shown in the layer's tooltip. Defaults to empty. |
+| `provenance` | no | `segmented` (traced from the scan) or `modeled` (placed by geometry or priors); shown as a badge on the layer. When absent it is guessed from `notes` ("edge-detected" → segmented, "geometric" → modeled), else no badge. |
 
 A row missing any of the three required values is skipped silently, so a
 mistyped header produces an empty layer tree rather than an error — check the
