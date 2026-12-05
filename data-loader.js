@@ -7,8 +7,10 @@
 // ============================================================================
 
 // Location of the dataset manifest. Can be overridden via ?dataset=<url>.
+// The `digital-twin` branch reads GoJian's mirror of kush1434's dataset (same
+// folder layout, so the shipped optimized meshes still match).
 const DEFAULT_CSV_URL =
-  'https://huggingface.co/datasets/kush1434/awg_retina_tomography_ui/resolve/main/retina_tomography_ui%20dataset.csv';
+  'https://huggingface.co/datasets/GoJian/awg_retina_tomography_ui/resolve/main/manifest.csv';
 
 /** Shared, reactive data structure consumed by the viewer. */
 export const samplesData = { samples: [] };

@@ -76,3 +76,13 @@ The sclera identification comes from mesh geometry, not CT intensity; check
 it against a reconstruction slice before treating it as final. Because the
 label contains "sclera", the molecular layer colours it as the sclera
 compartment.
+
+## Dataset source
+
+This branch loads its manifest from
+[GoJian/awg_retina_tomography_ui](https://huggingface.co/datasets/GoJian/awg_retina_tomography_ui)
+(`manifest.csv`), a mirror of
+[kush1434/awg_retina_tomography_ui](https://huggingface.co/datasets/kush1434/awg_retina_tomography_ui)
+(MIT) with every link pointed at the mirror. The folder layout is identical, so
+`deriveOptimizedURL` still finds the shipped `optimized/` meshes. `main`
+still reads Kush's repo; `?dataset=<url>` overrides either.
