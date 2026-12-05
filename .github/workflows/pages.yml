@@ -1,8 +1,12 @@
 name: Deploy to GitHub Pages
 
+# The public site serves the experimental `digital-twin` branch. Pushes to
+# `main` no longer deploy; to put `main` back, run this workflow by hand on
+# `main` (Actions → Deploy to GitHub Pages → Run workflow → main), or switch
+# the branch below back to main.
 on:
   push:
-    branches: [main]
+    branches: [digital-twin]
   workflow_dispatch:
 
 permissions:
