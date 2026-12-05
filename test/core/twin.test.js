@@ -71,4 +71,10 @@ describe('divergingColor', () => {
     assert.equal(divergingColor(-5), 0x3b82f6);
     assert.equal(divergingColor(null), NO_DATA_COLOR);
   });
+
+  test('no-data stays light enough to shade (a near-black mesh reads as hollow and seems to turn backwards)', () => {
+    const lum = (c) => (0.2126 * ((c >> 16) & 255) + 0.7152 * ((c >> 8) & 255) + 0.0722 * (c & 255)) / 255;
+    assert.ok(lum(NO_DATA_COLOR) > 0.45, `luminance ${lum(NO_DATA_COLOR).toFixed(2)}`);
+    assert.ok(lum(NO_DATA_COLOR) < lum(divergingColor(0)) - 0.15, 'still distinct from a measured zero');
+  });
 });

@@ -547,3 +547,6 @@ body.dropping #drop-hint { display: flex; }
 .prov-legend { display: flex; flex-direction: column; gap: 5px; margin: 2px 0 10px; font-size: 10.5px; color: var(--t-muted); line-height: 1.35; }
 .prov-legend .prov-badge { margin-right: 4px; }
 .chip-ref { margin-left: auto; margin-right: 6px; color: var(--t-2); background: rgba(255,255,255,.06); }
+
+.twin-nodata { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 10px; color: var(--t-muted); }
+.twin-sw-nodata { background: #8a929c; }

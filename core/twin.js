@@ -156,7 +156,10 @@ export function predict(table, { threshold = 0.25, compartments = null } = {}) {
 
 // Diverging colour ramp: blue (down) — neutral grey — red (up).
 const LOW = [0x3b, 0x82, 0xf6], MID = [0xd9, 0xdd, 0xe3], HIGH = [0xef, 0x44, 0x44];
-export const NO_DATA_COLOR = 0x3a4048;
+// No-data is a mid slate, not near-black: a dark, featureless surface loses its
+// shading, the eye stops reading it as convex, and an orbiting camera then
+// looks as if it turns the wrong way (hollow-mask illusion).
+export const NO_DATA_COLOR = 0x8a929c;
 
 /** 0xRRGGBB for a value on a symmetric scale [-range, +range]; null → NO_DATA_COLOR. */
 export function divergingColor(value, range = 1.2) {
