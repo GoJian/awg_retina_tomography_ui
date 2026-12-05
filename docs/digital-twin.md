@@ -57,3 +57,22 @@ choroidal endothelium, *Col1a1*/*Mmp2* in sclera). Load a real table with
    as the observable the molecular state should predict (SANS: choroidal
    thickening, globe flattening).
 4. Flight vs ground twins side by side with the existing overlay/offset tools.
+
+## Display names for the published dataset
+
+The Hugging Face manifest still carries placeholder names. On this branch the
+viewer shows physically meaningful ones instead (`LABEL_OVERRIDES` in
+`data-loader.js`); ids, mesh paths and colours are unchanged, and
+`?labels=original` shows the manifest's names.
+
+| Manifest | Shown as | Why |
+|---|---|---|
+| Sample 1 | F10 mouse eye · whole scan | the same F10 µCT scan as the ocular layers, segmented separately |
+| Primary Structure | Eye and orbit | the whole segmentation: globe plus surrounding orbital tissue |
+| Example Feature | Globe wall (sclera) | a thin (~20 voxel) closed spherical shell just outside the globe cavity; its cavity-to-shell radius ratio (~0.83) matches F10's vitreous-to-sclera ratio (~0.8) |
+| F10 ocular layers | F10 mouse eye · ocular layers | |
+
+The sclera identification comes from mesh geometry, not CT intensity; check
+it against a reconstruction slice before treating it as final. Because the
+label contains "sclera", the molecular layer colours it as the sclera
+compartment.

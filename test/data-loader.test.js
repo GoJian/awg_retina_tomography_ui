@@ -229,6 +229,52 @@ describe('loadCSVData', () => {
   });
 });
 
+describe('label overrides', () => {
+  const PUBLISHED = [
+    HEADER,
+    'Sample 1,,eye,Primary Structure,https://hf.test/resolve/main/sample_1_seg_mesh/eye.stl,',
+    'Sample 1,,feature,Example Feature,https://hf.test/resolve/main/sample_1_seg_mesh/feature.stl,',
+    'F10 ocular layers,,sclera,Sclera,https://hf.test/resolve/main/F10/sclera.glb,',
+  ].join('\n');
+
+  test('renames the published placeholders but keeps ids', async () => {
+    globalThis.fetch = makeFetch({ [MANIFEST_URL]: { body: PUBLISHED } });
+    const { loadCSVData } = await importFresh('data-loader.js');
+    const [s1, f10] = (await loadCSVData(MANIFEST_URL)).samples;
+    assert.equal(s1.label, 'F10 mouse eye · whole scan');
+    assert.equal(s1.id, 'sample_1', 'the id still derives from the manifest name');
+    assert.deepEqual(s1.structures.map((s) => s.label), ['Eye and orbit', 'Globe wall (sclera)']);
+    assert.equal(s1.structures[1].id, 'sample_1__feature');
+    assert.equal(f10.label, 'F10 mouse eye · ocular layers');
+    assert.equal(f10.id, 'f10_ocular_layers');
+    assert.equal(f10.structures[0].label, 'Sclera', 'labels without an override are kept');
+  });
+
+  test('?labels=original keeps the manifest names', async () => {
+    setLocation('?demo=off&labels=original');
+    globalThis.fetch = makeFetch({ [MANIFEST_URL]: { body: PUBLISHED } });
+    const { loadCSVData } = await importFresh('data-loader.js');
+    const [s1] = (await loadCSVData(MANIFEST_URL)).samples;
+    assert.equal(s1.label, 'Sample 1');
+    assert.equal(s1.structures[1].label, 'Example Feature');
+  });
+
+  test('the demo copy carries the new name', async () => {
+    setLocation('');
+    const one = PUBLISHED.split('\n').slice(0, 3).join('\n');
+    globalThis.fetch = makeFetch({ [MANIFEST_URL]: { body: one } });
+    const { loadCSVData } = await importFresh('data-loader.js');
+    const demo = (await loadCSVData(MANIFEST_URL)).samples.find((s) => s.demo);
+    assert.equal(demo.label, 'F10 mouse eye · whole scan · copy');
+  });
+
+  test('the globe wall joins the sclera compartment of the twin', async () => {
+    const { compartmentOf } = await importFresh('core/twin.js');
+    assert.equal(compartmentOf('Globe wall (sclera)'), 'sclera');
+    assert.equal(compartmentOf('Eye and orbit'), null);
+  });
+});
+
 describe('fetchManifest retry', () => {
   test('recovers from the Hugging Face cold-start 405', async () => {
     let n = 0;

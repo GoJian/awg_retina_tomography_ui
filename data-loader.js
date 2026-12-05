@@ -119,8 +119,61 @@ export async function loadCSVData(csvUrl) {
   const text = await res.text();
 
   samplesData.samples = parseManifest(text);
+  if (new URLSearchParams(location.search).get('labels') !== 'original') applyLabelOverrides(samplesData.samples);
   if (new URLSearchParams(location.search).get('demo') !== 'off') addDemoSample();
   return samplesData;
+}
+
+// Physically meaningful display names for the published dataset's placeholder
+// labels (EXPERIMENTAL, `digital-twin` branch; the Hugging Face manifest still
+// carries the originals). Keys are the manifest's own sample_name and
+// seg_mesh_label. Only `label` changes: ids, paths and colours stay as the
+// manifest made them, so optimized meshes, saved state and element ids are
+// untouched. `?labels=original` shows the manifest's names.
+//   - "Sample 1" and "F10 ocular layers" are the same F10 µCT scan,
+//     segmented twice;
+//   - "Primary Structure" is the whole segmentation: the globe plus the
+//     surrounding orbital tissue;
+//   - "Example Feature" is a thin (~20 voxel) closed spherical shell just
+//     outside the globe's cavity, matching F10's sclera ring: the globe wall.
+export const LABEL_OVERRIDES = {
+  samples: {
+    'Sample 1': 'F10 mouse eye · whole scan',
+    'F10 ocular layers': 'F10 mouse eye · ocular layers',
+  },
+  structures: {
+    'Sample 1': {
+      'Primary Structure': 'Eye and orbit',
+      'Example Feature': 'Globe wall (sclera)',
+    },
+  },
+  // Shown in the layer's tooltip when the manifest row has no notes of its own.
+  notes: {
+    'Sample 1': {
+      'Primary Structure': 'whole segmentation: the globe and the orbital tissue around it',
+      'Example Feature': 'thin closed shell just outside the globe cavity; identified from its geometry as the sclera',
+    },
+  },
+};
+
+/**
+ * Rename samples and structures in place by LABEL_OVERRIDES, matching each on
+ * the manifest's own names. Ids are left alone. Returns the samples.
+ * @param {object[]} samples
+ * @param {typeof LABEL_OVERRIDES} [overrides]
+ */
+export function applyLabelOverrides(samples, overrides = LABEL_OVERRIDES) {
+  for (const sample of samples) {
+    const original = sample.label;
+    const byLabel = overrides.structures?.[original] || {};
+    const notes = overrides.notes?.[original] || {};
+    for (const st of sample.structures) {
+      if (!st.notes && notes[st.label]) st.notes = notes[st.label];
+      if (byLabel[st.label]) st.label = byLabel[st.label];
+    }
+    if (overrides.samples?.[original]) sample.label = overrides.samples[original];
+  }
+  return samples;
 }
 
 /**

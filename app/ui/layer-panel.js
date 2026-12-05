@@ -109,6 +109,7 @@ export function createLayerPanel(wb, io) {
       const head = document.createElement('button');
       head.className = 'sample-head open';
       head.append(span('caret', '▸'), span('sample-name', sample.label));
+      head.title = sample.label;
       const vis = document.createElement('input');
       vis.type = 'checkbox'; vis.className = 'sample-vis'; vis.checked = true; vis.title = 'Show / hide whole sample';
       const gear = document.createElement('button');
@@ -186,7 +187,9 @@ export function createLayerPanel(wb, io) {
     const label = document.createElement('label');
     label.className = 'layer-label'; label.htmlFor = checkbox.id;
     const sizeEl = span('layer-size', '');
-    label.append(span('layer-name', structure.label), sizeEl);
+    const nameEl = span('layer-name', structure.label);
+    nameEl.title = structure.notes ? `${structure.label} — ${structure.notes}` : structure.label;   // full name when the rail truncates it
+    label.append(nameEl, sizeEl);
 
     const opacity = document.createElement('input');
     opacity.type = 'range'; opacity.min = '0'; opacity.max = '100';
