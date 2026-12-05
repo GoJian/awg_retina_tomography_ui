@@ -70,7 +70,7 @@
   <div id="work">
     <!-- ---------- Left rail ---------- -->
     <aside id="rail-left" class="rail">
-      <section class="rail-sec">
+      <section class="rail-sec" data-sec="series">
         <div class="sec-head"><span>SERIES</span><span class="chip">µCT</span></div>
         <div class="meta-grid">
           <span class="meta-k">Modality</span><span class="meta-v mono">Micro-CT</span>
@@ -80,7 +80,7 @@
         </div>
       </section>
 
-      <section class="rail-sec" id="anatomy-sec">
+      <section class="rail-sec" id="anatomy-sec" data-sec="anatomy">
         <div class="sec-head">
           <span>ANATOMY</span>
           <span class="chip chip-ref" title="Textbook eye models for orientation, not derived from this scan">REFERENCE</span>
@@ -100,7 +100,7 @@
         <div id="anatomy-tree"></div>
       </section>
 
-      <section class="rail-sec rail-grow">
+      <section class="rail-sec rail-grow" data-sec="layers">
         <div class="sec-head"><span>LAYERS</span><span class="chip-count" id="layer-count">0</span></div>
         <div id="prov-legend" class="prov-legend" hidden>
           <div><span class="prov-badge prov-segmented">SEGMENTED</span> traced from the micro-CT data</div>
@@ -111,6 +111,7 @@
 
       <section class="rail-sec">
         <button id="btn-clear-cache" class="link-btn">Clear cached data</button>
+        <button id="btn-reset-rail" class="link-btn" title="Put the panel sections back in their original order and size">Reset panel layout</button>
       </section>
     </aside>
 

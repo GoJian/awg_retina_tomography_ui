@@ -157,8 +157,38 @@ body.synced:not(.overlay-layout) #sync-badge { display: inline-flex; opacity: 1;
 #rail-left  { border-right: 1px solid var(--line); }
 #rail-right { border-left: 1px solid var(--line); }
 .rail-sec { padding: 14px 15px; border-bottom: 1px solid var(--line-soft); flex-shrink: 0; }
-.rail-grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.rail-grow #layer-tree { flex: 1; overflow-y: auto; margin: 0 -7px; }
+.rail-grow { flex: 1 1 0; min-height: auto; display: flex; flex-direction: column; }
+.rail-grow #layer-tree { flex: 1 1 160px; overflow-y: auto; margin: 0 -7px; }
+/* The Layers list keeps a usable height: when the rail runs short it scrolls
+   instead of squeezing the list to nothing. */
+#layer-tree { min-height: 160px; }
+.rail-grow.is-sized #layer-tree { flex: none; }
+#anatomy-sec.is-sized #anatomy-tree { max-height: none; }
+
+/* Arranging the rail: drag a section by its header, resize a list by the grip on its bottom edge. */
+.sec-head.is-draggable { cursor: grab; touch-action: none; }
+body.rail-dragging, body.rail-dragging * { cursor: grabbing !important; user-select: none; }
+body.rail-resizing, body.rail-resizing * { cursor: ns-resize !important; user-select: none; }
+.sec-grip {
+  font-size: 15px; width: 18px; height: 18px; margin: 0 4px 0 -6px; padding: 0; border: 0; border-radius: 4px;
+  background: none; color: var(--t-muted); opacity: .45; cursor: grab; flex: none; letter-spacing: 0;
+}
+.sec-head:hover .sec-grip, .sec-grip:focus-visible { opacity: 1; color: var(--t-2); }
+.sec-grip:focus-visible, .sec-resize:focus-visible { outline: 2px solid var(--ac); outline-offset: 1px; }
+.sec-head > span:first-of-type { margin-right: auto; }
+.sec-head.is-draggable { justify-content: flex-start; gap: 6px; }
+.rail-sec.sec-dragging { background: color-mix(in oklab, var(--ac) 7%, var(--rail)); box-shadow: inset 2px 0 0 var(--ac); }
+/* In normal flow, at the very bottom of the section (the negative margins
+   reach its padding edge), so the section needs no positioning of its own. */
+.sec-resize {
+  position: relative; height: 10px; margin: 4px -15px -14px; cursor: ns-resize; touch-action: none; flex: none;
+}
+.sec-resize::after {
+  content: ""; position: absolute; left: 50%; top: 3px; width: 34px; height: 3px; margin-left: -17px;
+  border-radius: 2px; background: rgba(255,255,255,.14); transition: background .15s, width .15s;
+}
+.sec-resize:hover::after, body.rail-resizing .sec-resize::after, .sec-resize:focus-visible::after { background: var(--ac); width: 56px; margin-left: -28px; }
+#btn-reset-rail { margin-left: 12px; }
 
 .sec-head {
   display: flex; align-items: center; justify-content: space-between;

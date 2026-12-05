@@ -108,6 +108,17 @@ export class FakeElement {
     this.children.push(el);
     return el;
   }
+  /** Insert `el` before `ref` (a child), or at the end when ref is null — as in the DOM. */
+  insertBefore(el, ref) {
+    if (ref === null || ref === undefined) return this.appendChild(el);
+    if (el === ref) return el;
+    el.remove();
+    const i = this.children.indexOf(ref);
+    if (i === -1) throw new Error('insertBefore: ref is not a child');
+    el.parent = this;
+    this.children.splice(i, 0, el);
+    return el;
+  }
   // Strings become text children, as with the DOM's append().
   append(...els) { els.forEach((e) => this.appendChild(typeof e === 'string' ? textNode(e) : e)); }
   remove() {

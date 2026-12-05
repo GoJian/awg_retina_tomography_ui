@@ -20,6 +20,7 @@ import { createAnatomyPanel } from './app/ui/anatomy-panel.js';
 import { createImportPanel } from './app/ui/import-panel.js';
 import { createScaleBar } from './app/ui/scale-bar.js';
 import { createTwinPanel } from './app/ui/twin-panel.js';
+import { createRailLayout } from './app/ui/rail-layout.js';
 import { createWorkbench } from './core/index.js';
 
 // ---------------------------------------------------------------------------
@@ -172,6 +173,10 @@ function wireControls() {
   });
 
   $('#solid-fill').addEventListener('change', (e) => wb.setSolidFill(e.target.checked));
+
+  // Left rail: sections drag by their header, Anatomy and Layers resize by their bottom edge.
+  const railLayout = createRailLayout($('#rail-left'));
+  $('#btn-reset-rail').addEventListener('click', () => railLayout.reset());
 
   $('#btn-clear-cache').addEventListener('click', async () => {
     const ok = await askConfirm({ title: 'Clear cache', message: 'Remove all locally cached meshes? They will re-download next time.', confirmLabel: 'Clear' });
